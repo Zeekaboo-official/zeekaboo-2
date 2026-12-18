@@ -1,73 +1,99 @@
-/* ZEEKABOO DESIGN SYSTEM (version 7)
-   One stylesheet for the shop and the admin portal. Tailwind CSS v4: the design tokens below become utility classes
-   (bg-canvas, text-ink-3, font-display, rounded-card, shadow-lift…). Change the look of the whole site here.
+/* ZEEKABOO DESIGN SYSTEM (version 8 – "Peekaboo" brand)
+   One stylesheet for the shop and the admin portal. Tailwind CSS v4: the tokens below become utility classes
+   (bg-canvas, text-cobalt, font-display, rounded-card, shadow-lift…). The admin portal re-tunes some of them under
+   .admin-ui (see the end of this file) so it reads as a calm software product while keeping the brand.
 
-   Direction: calm, premium and warm. Warm white and sand neutrals, near-black ink for text and primary actions,
-   one restrained brand accent (berry) for highlights and offers, sage for "in stock / success". Fraunces (serif) for
-   headings, Inter for everything else. Modest corner radius, borders before shadows, motion only where it helps. */
+   Direction: colourful but considered. Warm cream canvas, deep midnight ink, cobalt as the primary brand colour,
+   coral as the energetic second colour, and sunshine, tangerine, mint and lavender as accents used in panels,
+   category colours and illustrations – never all at once. Bricolage Grotesque (display, expressive) + Inter (text).
+   Rounded, friendly shapes; soft navy-tinted shadows; motion that is quick and purposeful. */
 @import "tailwindcss";
 
-@font-face { font-family: "Fraunces"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/fonts/fraunces-latin.woff2") format("woff2"); }
-@font-face { font-family: "Fraunces"; font-style: italic; font-weight: 400 600; font-display: swap; src: url("/fonts/fraunces-italic-latin.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; src: url("/fonts/bricolage-latin.woff2") format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/fonts/inter-latin.woff2") format("woff2"); }
 
 @theme {
-  /* Neutrals */
-  --color-canvas: #FBF9F6;        /* page background (warm white) */
+  /* Neutrals – warm, never pure white pages */
+  --color-canvas: #FFF8EF;        /* page background (warm cream) */
   --color-surface: #FFFFFF;       /* cards, panels, inputs */
-  --color-sand: #F3EFE8;          /* quiet sections, image placeholders */
-  --color-sand-2: #EAE4DA;
-  --color-line: #E7E1D7;          /* borders and dividers */
-  --color-line-2: #D5CDC0;        /* stronger borders, input outlines */
-  --color-ink: #1E1B18;           /* text, primary buttons (16.8:1 on canvas) */
-  --color-ink-2: #45403A;         /* secondary text */
-  --color-ink-3: #6E675E;         /* muted text (5.3:1 on canvas) */
-  --color-ink-4: #9A9287;         /* placeholders, disabled */
+  --color-ivory: #FFFCF7;
+  --color-sand: #F7EDDF;          /* quiet sections, image backgrounds */
+  --color-sand-2: #EFE2CF;
+  --color-line: #ECDFCC;          /* borders and dividers */
+  --color-line-2: #DCCBB2;        /* stronger borders, input outlines */
+  --color-ink: #141A3A;           /* midnight: text (15.9:1 on canvas) */
+  --color-ink-2: #2E3460;
+  --color-ink-3: #5A5F84;         /* muted text (6.0:1 on canvas) */
+  --color-ink-4: #9195B2;
 
   /* Brand */
-  --color-berry: #B23A5C;         /* accent: offers, highlights, links on hover (5.6:1 on white) */
-  --color-berry-soft: #F8E9EE;
-  --color-sage: #4E7360;          /* in stock, success (5.2:1 on white) */
-  --color-sage-soft: #E8F0EB;
-  --color-honey: #B7862A;         /* stars, low stock */
-  --color-honey-soft: #FBF2DE;
-  --color-sky-soft: #E9EFF3;
-  --color-danger: #B42318;
-  --color-danger-soft: #FDECEA;
+  --color-cobalt: #2443D6;        /* primary: buttons, links, brand panels (6.6:1 with white) */
+  --color-cobalt-deep: #1A31A3;
+  --color-cobalt-soft: #E4E9FF;
+  --color-cobalt-50: #F2F4FF;
+  --color-coral: #FF6A55;         /* second colour: highlights, badges, campaign panels */
+  --color-coral-ink: #C8382A;     /* coral for text: sale prices (4.9:1 on white) */
+  --color-coral-soft: #FFE6E0;
+  --color-sun: #FFC93C;           /* accents, stars */
+  --color-sun-soft: #FFF2CC;
+  --color-tangerine: #FF9A2E;
+  --color-tangerine-soft: #FFEBD3;
+  --color-mint: #3CC9A0;
+  --color-mint-ink: #12795C;      /* in stock, success text (5.2:1 on white) */
+  --color-mint-soft: #DDF6EE;
+  --color-lavender: #A79BF2;
+  --color-lavender-soft: #ECE8FF;
+  --color-danger: #C42B1C;
+  --color-danger-soft: #FDE8E5;
+  /* Older names kept so every component maps onto the new palette */
+  --color-berry: #C8382A;
+  --color-berry-soft: #FFE6E0;
+  --color-sage: #12795C;
+  --color-sage-soft: #DDF6EE;
+  --color-honey: #E5A400;
+  --color-honey-soft: #FFF2CC;
+  --color-sky-soft: #E4E9FF;
 
   /* Type */
-  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --text-2xs: 0.6875rem; --text-2xs--line-height: 1rem;
 
   /* Shape and depth */
-  --radius-card: 10px;
-  --radius-field: 8px;
-  --radius-media: 6px;
-  --shadow-lift: 0 1px 2px rgb(30 27 24 / 0.04), 0 8px 24px -8px rgb(30 27 24 / 0.10);
-  --shadow-pop: 0 2px 6px rgb(30 27 24 / 0.06), 0 24px 48px -16px rgb(30 27 24 / 0.22);
+  --radius-card: 22px;
+  --radius-field: 14px;
+  --radius-media: 18px;
+  --shadow-lift: 0 1px 2px rgb(20 26 58 / 0.05), 0 10px 30px -12px rgb(20 26 58 / 0.18);
+  --shadow-pop: 0 4px 10px rgb(20 26 58 / 0.06), 0 30px 60px -20px rgb(20 26 58 / 0.32);
+  --shadow-brand: 0 18px 40px -16px rgb(36 67 214 / 0.55);
 
-  /* Layout: shared page width */
-  --container-page: 1320px;
+  --container-page: 1360px;
 
   /* Motion */
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-in: fade-in 0.18s var(--ease-out-soft);
-  --animate-slide-in-right: slide-in-right 0.28s var(--ease-out-soft);
-  --animate-slide-in-left: slide-in-left 0.28s var(--ease-out-soft);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-fade-in: fade-in 0.2s var(--ease-out-soft);
+  --animate-rise: rise 0.6s var(--ease-out-soft) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-slide-in-right: slide-in-right 0.3s var(--ease-out-soft);
+  --animate-slide-in-left: slide-in-left 0.3s var(--ease-out-soft);
+  --animate-peek: peek 5s ease-in-out infinite;
   @keyframes fade-in { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes float { 50% { transform: translateY(-10px) rotate(-2deg); } }
   @keyframes slide-in-right { from { transform: translateX(100%); } }
   @keyframes slide-in-left { from { transform: translateX(-100%); } }
+  @keyframes peek { 0%, 70%, 100% { transform: translate(0, 0); } 76%, 92% { transform: translate(-28%, 6%); } }
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 140px; }
   body { @apply bg-canvas text-ink font-sans antialiased; font-feature-settings: "cv11", "ss01"; }
-  h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 450; letter-spacing: -0.015em; text-wrap: balance; }
+  h1, h2, h3, h4 { @apply font-display text-ink; font-weight: 760; letter-spacing: -0.018em; line-height: 1.05; font-stretch: 96%; text-wrap: balance; }
   p { text-wrap: pretty; }
   a { color: inherit; }
-  ::selection { background: var(--color-berry-soft); color: var(--color-ink); }
-  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+  ::selection { background: var(--color-sun); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--color-cobalt); outline-offset: 2px; border-radius: 6px; }
   img, svg, video { display: block; max-width: 100%; }
   input, select, textarea, button { font: inherit; color: inherit; }
   button { cursor: pointer; }
@@ -83,16 +109,32 @@
   /* page width with responsive side padding */
   .container-page { @apply mx-auto w-full max-w-(--container-page) px-4 sm:px-6 lg:px-8; }
   /* small uppercase label above headings */
-  .eyebrow { @apply text-2xs font-semibold uppercase tracking-[0.14em] text-ink-3; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.16em] text-cobalt; }
+  /* coloured "blob" shapes behind photos and in banners */
+  .blob { border-radius: 58% 42% 48% 52% / 52% 46% 54% 48%; }
+  /* a toy photo on a soft tinted stage */
+  .stage { @apply relative overflow-hidden rounded-media; }
   /* readable long text (information pages, product descriptions) */
   .prose-zk { @apply text-[15px] leading-7 text-ink-2; }
   .prose-zk p { @apply mb-4; }
   .prose-zk h2 { @apply mt-8 mb-3 text-2xl; }
   .prose-zk h3 { @apply mt-6 mb-2 text-lg; }
-  .prose-zk a { @apply underline underline-offset-4 decoration-line-2 hover:decoration-ink; }
+  .prose-zk a { @apply text-cobalt underline underline-offset-4 decoration-cobalt/30 hover:decoration-cobalt; }
   .prose-zk ul { @apply mb-4 list-disc pl-5 space-y-1; }
   /* hide scrollbars on horizontal scrollers but keep them scrollable */
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .sr-only-focusable:not(:focus) { @apply sr-only; }
+}
+
+/* ---------- Admin portal: a calm software interface in the brand's colours ---------- */
+@layer components {
+  .admin-ui {
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --radius-card: 14px; --radius-field: 10px; --radius-media: 10px;
+    --color-canvas: #F5F6FB; --color-sand: #EEF0F7; --color-sand-2: #E3E6F0; --color-line: #E3E6EF; --color-line-2: #CDD2E1;
+    --shadow-lift: 0 1px 2px rgb(20 26 58 / 0.05), 0 6px 16px -8px rgb(20 26 58 / 0.12);
+    background: var(--color-canvas);
+  }
+  .admin-ui h1, .admin-ui h2, .admin-ui h3 { font-weight: 650; letter-spacing: -0.02em; font-stretch: 100%; }
 }

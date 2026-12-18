@@ -10,17 +10,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.BASE_URL || "https://zeekaboo.com"),
   title: { absolute: "Zeekaboo" },
   description: "Zeekaboo – a toy shop in Karachi. Thoughtfully chosen toys for every age, delivered across Pakistan.",
-  icons: { icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml" }] },
+  openGraph: { images: [{ url: "/icons/og-default.png", width: 1200, height: 630, alt: "Zeekaboo – toys for every age" }] },
+  icons: { icon: [{ url: "/icons/favicon.svg", type: "image/svg+xml" }, { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#FBF9F6", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#2443D6", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
         <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>{children}</body>
     </html>

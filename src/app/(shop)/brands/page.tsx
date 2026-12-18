@@ -25,7 +25,7 @@ export default async function BrandsPage() {
       <div className="container-page py-8 md:py-12">
         <Breadcrumbs items={[["Home", "/"], ["Brands"]]} />
         <h1 className="mt-4 text-[34px] leading-tight md:text-[44px]">Shop by brand</h1>
-        <p className="mt-2 max-w-xl text-[15px] text-ink-3">{brands.length ? `${brands.length} brands of toys, games and gifts.` : "Brands will appear here once toys are added to them."}</p>
+        <p className="mt-2 max-w-xl text-[15px] text-ink-3">{brands.length ? `${brands.length} ${brands.length === 1 ? "brand" : "brands"} of toys, games and gifts.` : "Brands will appear here once toys are added to them."}</p>
 
         {!brands.length && <EmptyState icon="tag" title="No brands yet"><ButtonLink href="/shop">Browse all toys</ButtonLink></EmptyState>}
 

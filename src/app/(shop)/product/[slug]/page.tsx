@@ -7,8 +7,9 @@ import { getBoot, getProduct } from "@/lib/server-api";
 import { seoMetadata, SeoTags } from "@/lib/seo";
 import { dateText, dec, METHOD, PAYOPT, rs } from "@/lib/format";
 import { url } from "@/lib/addresses";
+import { tintFor } from "@/lib/brand";
 import { Icon } from "@/components/ui/Icon";
-import { Breadcrumbs, SectionHeading, Stars } from "@/components/ui/primitives";
+import { Breadcrumbs, SectionHeading, Stars, cn } from "@/components/ui/primitives";
 import { Gallery } from "@/components/shop/product/Gallery";
 import { PurchasePanel } from "@/components/shop/product/PurchasePanel";
 import { ProductGrid } from "@/components/shop/product/ProductCard";
@@ -125,28 +126,28 @@ export default async function ProductPage({ params }: P) {
       <TrackView id={p.id} />
       <div className="container-page pt-6">
         <Breadcrumbs items={[["Home", "/"], p.category ? [p.category.name, catHref] : ["Shop", "/shop"], ...(p.subcategory && subHref ? [[p.subcategory.name, subHref] as [string, string]] : []), [p.name]]} />
-        <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <Gallery p={p} />
-          <div>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
+          <div className={cn("self-start rounded-[28px] p-3 sm:p-5 lg:sticky lg:top-32", tintFor(p.category?.slug).bg)}><Gallery p={p} /></div>
+          <div className="lg:py-2">
             <p className="eyebrow">
-              {p.brand ? <a href={url.brand(p.brand.slug)} className="hover:text-ink">{p.brand.name}</a> : p.category ? <a href={catHref} className="hover:text-ink">{p.category.name}</a> : "Zeekaboo"}
+              {p.brand ? <a href={url.brand(p.brand.slug)} className="hover:underline">{p.brand.name}</a> : p.category ? <a href={catHref} className="hover:underline">{p.category.name}</a> : "Zeekaboo"}
             </p>
-            <h1 className="mt-3 text-[32px] leading-[1.15] md:text-[40px]">{p.name}</h1>
+            <h1 className="mt-3 text-[34px] md:text-[46px]">{p.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-3">
               {sum ? <a href="#reviews" className="flex items-center gap-2 hover:text-ink"><Stars value={sum.average} /><span>{sum.average.toFixed(1)} · {sum.count} review{sum.count === 1 ? "" : "s"}</span></a>
                 : <a href="#reviews" className="hover:text-ink">No reviews yet</a>}
-              {p.ages.length > 0 && <span>Ages {p.ages.map(ageName).join(", ").replace(/ years(?=,)/g, "")}</span>}
+              {p.ages.length > 0 && <span className="rounded-full bg-sun-soft px-3 py-1 font-semibold text-[#7a5200]">Ages {p.ages.map(ageName).join(", ").replace(/ years(?=,)/g, "")}</span>}
               {p.sku && <span className="tabular-nums">SKU {p.sku}</span>}
             </div>
             {(features.length > 0 || desc[0]) && (
               <div className="mt-6 border-t border-line pt-6">
                 {features.length > 0
-                  ? <ul className="space-y-2">{features.slice(0, 4).map((f) => <li key={f} className="flex gap-2.5 text-[15px] text-ink-2"><Icon name="check" size={17} className="mt-[3px] shrink-0 text-sage" />{f}</li>)}</ul>
+                  ? <ul className="space-y-2">{features.slice(0, 4).map((f) => <li key={f} className="flex gap-2.5 text-[15px] text-ink-2"><span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-mint-soft text-mint-ink"><Icon name="check" size={13} weight={2.4} /></span>{f}</li>)}</ul>
                   : <p className="text-[15px] leading-relaxed text-ink-2">{desc[0]}</p>}
               </div>
             )}
-            <div className="mt-6 border-t border-line pt-6"><PurchasePanel p={p} lowStock={boot.settings.lowStockAlert || 3} /></div>
-            <div className="mt-8 rounded-card bg-sand/60 p-5">{delivery}</div>
+            <div className="mt-6 rounded-[28px] bg-surface p-5 shadow-lift sm:p-7"><PurchasePanel p={p} lowStock={boot.settings.lowStockAlert || 3} sticky /></div>
+            <div className="mt-5 rounded-[28px] bg-cobalt-50 p-5 sm:p-7">{delivery}</div>
           </div>
         </div>
         <div className="mt-20"><ProductTabs tabs={tabs} /></div>
@@ -154,7 +155,7 @@ export default async function ProductPage({ params }: P) {
       </div>
       {d.related.length > 0 && (
         <section aria-labelledby="related" className="container-page mt-20">
-          <SectionHeading id="related" eyebrow="More to explore" title="You may also like" action={p.category ? <a href={catHref} className="text-sm underline underline-offset-4 decoration-line-2 hover:decoration-ink">All {p.category.name}</a> : undefined} />
+          <SectionHeading id="related" eyebrow="More to explore" title="You may also like" action={p.category ? <a href={catHref} className="text-[15px] font-semibold text-cobalt hover:underline">All {p.category.name} →</a> : undefined} />
           <ProductGrid items={d.related.slice(0, 4)} />
         </section>
       )}
