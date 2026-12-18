@@ -53,6 +53,7 @@ export interface Category {
   color: Color;
   extra: [string, Color][];
   image: string;
+  cover?: { small: string; large: string } | null;
   count: number;
   ages: AgeId[];
   subs?: { slug: string; name: string; count: number }[];
@@ -77,6 +78,7 @@ export interface Settings {
   mapsQuery: string; hours: string; announcements: string[];
   social: Partial<Record<"facebook" | "instagram" | "tiktok" | "youtube", string>>;
   delivery: Delivery; cities: string[]; slides: Slide[]; lowStockAlert: number;
+  giftWrap?: { fee: number } | null;
   seo?: { title?: string; description?: string }; videos: Video[];
   stats: { title: string; items: { value: string; label: string }[] } | null; statsHidden: boolean;
 }
@@ -89,6 +91,7 @@ export interface Boot {
   paymentMethods: PayMethod[];
   paymentOptions: PaymentOption[];
   hasSales: boolean;
+  hasOffers?: boolean;
   otp: boolean;
   counts: { products: number; categories: number };
   reviews: Review[];
@@ -101,13 +104,14 @@ export interface Boot {
 }
 
 export interface HomeData {
-  featured: Product[]; offers: Product[]; fresh: Product[]; best: Product[]; trending: Product[];
-  recent: Product[]; all: Product[]; allCount: number; learning?: Product[];
-  ages: Record<string, Product[]>; categories: Record<string, Product[]>;
-  promo: { saleCount: number; maxOff: number; newCount: number };
+  hero: Product[]; featured: Product[]; best: Product[]; arrivals: Product[];
+  ages: Record<string, { count: number; image: ProductImage | null; art: string | null }>;
+  campaign: { saleCount: number; maxOff: number; toy: Product | null } | null;
+  newCount: number;
 }
 
-export interface Facets { brands: (Named & { count: number })[]; subcategories: (Named & { count: number })[] }
+
+export interface Facets { brands: (Named & { count: number })[]; subcategories: (Named & { count: number })[]; rated?: number }
 export interface ProductList { items: Product[]; total: number; page: number; limit: number; facets?: Facets }
 export interface Suggestions { products: { slug: string; name: string; price: number; compare_at: number | null; image: string; art: string; color: string; category: string }[]; total: number; categories: Named[]; brands: Named[] }
 
@@ -126,6 +130,7 @@ export interface Order {
   customer_name: string; phone: string; email?: string; city: string; address: string; notes?: string;
   province?: string; area?: string; postal_code?: string; shipping_method?: string;
   subtotal: number; discount: number; delivery_fee: number; total: number; coupon_code?: string;
+  gift_wrap?: boolean; gift_wrap_fee?: number; gift_message?: string;
   created_at: string; items: OrderItem[]; events: OrderEvent[];
 }
 

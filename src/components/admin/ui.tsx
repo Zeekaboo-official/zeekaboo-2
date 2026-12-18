@@ -90,7 +90,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, empty = "Nothing her
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead className="border-b border-line text-left text-xs text-ink-3">
           <tr>
-            {onSelect && <th className="w-10 py-3 pl-5"><input type="checkbox" aria-label="Select all on this page" checked={Boolean(allOn)} onChange={toggleAll} className="size-4 accent-ink" /></th>}
+            {onSelect && <th className="w-10 py-3 pl-5"><input type="checkbox" aria-label="Select all on this page" checked={Boolean(allOn)} onChange={toggleAll} className="size-4 accent-cobalt" /></th>}
             {columns.map((c) => <th key={c.key} scope="col" className={cn("px-4 py-3 font-medium first:pl-5 last:pr-5", c.align === "right" && "text-right", c.className)}>{c.label}</th>)}
           </tr>
         </thead>
@@ -99,7 +99,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, empty = "Nothing her
             const k = rowKey(r);
             return (
               <tr key={k} onClick={(e) => go(r, e)} className={cn(href?.(r) && "cursor-pointer hover:bg-sand/50", selected?.has(k) && "bg-sand/60")}>
-                {onSelect && <td className="py-3 pl-5"><input type="checkbox" aria-label="Select row" checked={selected?.has(k) || false} onChange={() => toggle(k)} className="size-4 accent-ink" /></td>}
+                {onSelect && <td className="py-3 pl-5"><input type="checkbox" aria-label="Select row" checked={selected?.has(k) || false} onChange={() => toggle(k)} className="size-4 accent-cobalt" /></td>}
                 {columns.map((c) => <td key={c.key} className={cn("px-4 py-3 align-middle first:pl-5 last:pr-5", c.align === "right" && "text-right tabular-nums", c.className)}>{c.render(r)}</td>)}
               </tr>
             );
@@ -111,7 +111,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, empty = "Nothing her
           const k = rowKey(r); const to = href?.(r);
           return (
             <li key={k} className={cn("flex gap-3 px-4 py-3.5", selected?.has(k) && "bg-sand/60")}>
-              {onSelect && <input type="checkbox" aria-label="Select row" checked={selected?.has(k) || false} onChange={() => toggle(k)} className="mt-1 size-4 shrink-0 accent-ink" />}
+              {onSelect && <input type="checkbox" aria-label="Select row" checked={selected?.has(k) || false} onChange={() => toggle(k)} className="mt-1 size-4 shrink-0 accent-cobalt" />}
               <div className="min-w-0 flex-1">
                 <div className="font-medium">{to ? <a href={to} className="hover:underline">{titleCol.render(r)}</a> : titleCol.render(r)}</div>
                 <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">

@@ -9,7 +9,7 @@ export const TYPES: [string, string][] = [["new", "New arrivals"], ["featured", 
 export const AGE_LABEL: Record<string, string> = { "0-2": "Baby (0–2 yrs)", "3-5": "Toddler (3–5 yrs)", "6-8": "Kids (6–8 yrs)", "9+": "Big kids (9+ yrs)" };
 export const PAGE_SIZE = 24;
 
-export interface ShopState { q: string; cats: string[]; subs: string[]; brands: string[]; ages: string[]; min: number; max: number; stock: "" | "in" | "out"; types: string[]; sort: string }
+export interface ShopState { q: string; cats: string[]; subs: string[]; brands: string[]; ages: string[]; min: number; max: number; stock: "" | "in" | "out"; types: string[]; sort: string; rating: number }
 export type Params = Record<string, string | string[] | undefined>;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || "";
@@ -36,6 +36,7 @@ export function readState(sp: Params, cats: Category[], hasSales: boolean, inCat
     stock: stock === "in" || stock === "out" ? stock : "",
     types: [...types].filter((t) => typesFor(hasSales).some(([v]) => v === t)),
     sort: sortsFor(hasSales).some(([v]) => v === sort) ? sort : "featured",
+    rating: Math.min(5, num(sp.rating)),
   };
 }
 
@@ -50,6 +51,7 @@ export function toQuery(st: ShopState) {
   if (st.min) p.set("min", String(st.min));
   if (st.max) p.set("max", String(st.max));
   if (st.stock) p.set("stock", st.stock);
+  if (st.rating) p.set("rating", String(st.rating));
   if (st.types.length) p.set("type", st.types.join(","));
   if (st.sort !== "featured") p.set("sort", st.sort);
   const s = p.toString();
@@ -69,6 +71,7 @@ export function apiQuery(st: ShopState, page: number, catSlug?: string, brandSlu
   if (st.min) p.set("min", String(st.min));
   if (st.max) p.set("max", String(st.max));
   if (st.stock) p.set("stock", st.stock);
+  if (st.rating) p.set("rating", String(st.rating));
   if (st.types.length) p.set("type", st.types.join(","));
   return p.toString();
 }
@@ -80,5 +83,5 @@ export function titleOf(st: ShopState) {
   return "All toys";
 }
 
-export const activeCount = (st: ShopState) => st.cats.length + st.subs.length + st.brands.length + st.ages.length + (st.min ? 1 : 0) + (st.max ? 1 : 0) + (st.stock ? 1 : 0) + st.types.length;
-export const EMPTY_FILTERS: Omit<ShopState, "sort"> = { q: "", cats: [], subs: [], brands: [], ages: [], min: 0, max: 0, stock: "", types: [] };
+export const activeCount = (st: ShopState) => st.cats.length + st.subs.length + st.brands.length + st.ages.length + (st.min ? 1 : 0) + (st.max ? 1 : 0) + (st.stock ? 1 : 0) + (st.rating ? 1 : 0) + st.types.length;
+export const EMPTY_FILTERS: Omit<ShopState, "sort"> = { q: "", cats: [], subs: [], brands: [], ages: [], min: 0, max: 0, stock: "", types: [], rating: 0 };

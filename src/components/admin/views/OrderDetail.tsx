@@ -11,7 +11,7 @@ import { ErrorBox, Loading, Modal, NoAccess, PageHeader, Panel, Pill } from "../
 
 interface Order {
   id: number; number: string; status: string; payment_method: string; payment_status: string; payment_ref: string | null; customer_name: string; phone: string; email: string | null;
-  city: string; address: string; notes: string | null; subtotal: number; discount: number; delivery_fee: number; total: number; coupon_code: string | null; created_at: string; updated_at: string; shipping_method?: string | null;
+  city: string; address: string; notes: string | null; subtotal: number; discount: number; delivery_fee: number; total: number; coupon_code: string | null; gift_wrap?: boolean; gift_wrap_fee?: number; gift_message?: string; created_at: string; updated_at: string; shipping_method?: string | null;
 }
 interface Item { id: number; product_id: number | null; name: string; price: number; qty: number; slug: string | null; stock: number | null; variant_name?: string | null }
 interface Detail {
@@ -88,6 +88,7 @@ export function OrderDetail({ id }: { id: string }) {
               <div className="flex justify-between"><dt className="text-ink-3">Subtotal</dt><dd className="tabular-nums">{rs(o.subtotal)}</dd></div>
               {o.discount > 0 && <div className="flex justify-between"><dt className="text-ink-3">Discount{o.coupon_code && <> (<span className="font-mono">{o.coupon_code}</span>)</>}</dt><dd className="tabular-nums">− {rs(o.discount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-3">Delivery</dt><dd className="tabular-nums">{o.delivery_fee ? rs(o.delivery_fee) : "Free"}</dd></div>
+              {o.gift_wrap && <div className="flex justify-between rounded-lg bg-coral-soft px-2 py-1.5"><dt className="font-medium">🎁 Gift wrap{o.gift_message ? <span className="block text-xs font-normal text-ink-2">Card: “{o.gift_message}”</span> : null}</dt><dd className="tabular-nums">{o.gift_wrap_fee ? rs(o.gift_wrap_fee) : "Free"}</dd></div>}
               <div className="flex justify-between border-t border-line pt-2 text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{rs(o.total)}</dd></div>
               {refunded > 0 && <div className="flex justify-between text-[#2f5168]"><dt>Refunded</dt><dd className="tabular-nums">− {rs(refunded)}</dd></div>}
             </dl>

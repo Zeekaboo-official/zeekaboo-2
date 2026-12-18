@@ -10,16 +10,16 @@ export const cn = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "accent" | "danger" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-white hover:bg-ink-2 disabled:bg-ink-4",
-  secondary: "bg-surface text-ink border border-line-2 hover:border-ink disabled:text-ink-4 disabled:border-line",
-  ghost: "text-ink hover:bg-sand disabled:text-ink-4",
-  accent: "bg-berry text-white hover:bg-[#9a2f4e] disabled:bg-ink-4",
-  danger: "bg-surface text-danger border border-[#efc4c0] hover:bg-danger-soft",
-  link: "text-ink underline underline-offset-4 decoration-line-2 hover:decoration-ink px-0! h-auto!",
+  primary: "bg-cobalt text-white shadow-brand hover:bg-cobalt-deep hover:-translate-y-px active:translate-y-0 disabled:bg-ink-4 disabled:shadow-none",
+  secondary: "bg-surface text-ink border-2 border-ink/10 hover:border-cobalt hover:text-cobalt disabled:text-ink-4 disabled:border-line",
+  ghost: "text-ink hover:bg-ink/5 disabled:text-ink-4",
+  accent: "bg-coral text-ink hover:bg-[#ff806e] hover:-translate-y-px disabled:bg-ink-4",
+  danger: "bg-surface text-danger border border-[#f1c3bd] hover:bg-danger-soft",
+  link: "text-cobalt underline underline-offset-4 decoration-cobalt/30 hover:decoration-cobalt px-0! h-auto!",
 };
-const SIZE: Record<ButtonSize, string> = { sm: "h-9 px-3.5 text-[13px] gap-1.5", md: "h-11 px-5 text-sm gap-2", lg: "h-12 px-7 text-[15px] gap-2.5" };
+const SIZE: Record<ButtonSize, string> = { sm: "h-9 px-4 text-[13px] gap-1.5", md: "h-11 px-6 text-sm gap-2", lg: "h-[52px] px-8 text-[15px] gap-2.5" };
 export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md", extra?: string) =>
-  cn("inline-flex items-center justify-center rounded-field font-medium whitespace-nowrap transition-colors duration-150 select-none", VARIANT[variant], SIZE[size], extra);
+  cn("inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition-all duration-200 select-none", VARIANT[variant], SIZE[size], extra);
 
 export function Button({ variant = "primary", size = "md", className, busy, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize; busy?: boolean }) {
   return (
@@ -34,14 +34,14 @@ export function ButtonLink({ variant = "primary", size = "md", className, ...res
 }
 export function IconButton({ label, icon, className, size = 20, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; icon: string; size?: number }) {
   return (
-    <button type="button" aria-label={label} title={label} {...rest} className={cn("inline-grid size-10 place-items-center rounded-full text-ink hover:bg-sand transition-colors", className)}>
+    <button type="button" aria-label={label} title={label} {...rest} className={cn("inline-grid size-10 place-items-center rounded-full text-ink hover:bg-ink/5 transition-colors", className)}>
       <Icon name={icon} size={size} />
     </button>
   );
 }
 
 // ---------- Form fields ----------
-export const fieldClass = "block w-full h-11 rounded-field border border-line-2 bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-4 transition-colors hover:border-ink-4 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/10 aria-[invalid=true]:border-danger disabled:bg-sand disabled:text-ink-3";
+export const fieldClass = "block w-full h-11 rounded-field border border-line-2 bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-4 transition-colors hover:border-ink-4 focus:border-cobalt focus:outline-none focus:ring-4 focus:ring-cobalt/15 aria-[invalid=true]:border-danger disabled:bg-sand disabled:text-ink-3";
 export function Label({ htmlFor, children, optional }: { htmlFor: string; children: ReactNode; optional?: boolean }) {
   return <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-medium text-ink-2">{children}{optional && <span className="font-normal text-ink-3"> (optional)</span>}</label>;
 }
@@ -83,7 +83,7 @@ export function TextArea({ id, label, hint, error, optional, wrap, className, ..
 export function Checkbox({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
     <label className={cn("flex cursor-pointer items-start gap-3 text-sm text-ink-2", className)}>
-      <input type="checkbox" {...rest} className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[4px] border-line-2 accent-ink" />
+      <input type="checkbox" {...rest} className="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded-[4px] border-line-2 accent-cobalt" />
       <span>{label}</span>
     </label>
   );
@@ -92,11 +92,11 @@ export function Checkbox({ label, className, ...rest }: InputHTMLAttributes<HTML
 // ---------- Small display pieces ----------
 export type Tone = "neutral" | "berry" | "sage" | "honey" | "danger" | "ink" | "sky";
 const TONE: Record<Tone, string> = {
-  neutral: "bg-sand text-ink-2", berry: "bg-berry-soft text-berry", sage: "bg-sage-soft text-sage", honey: "bg-honey-soft text-[#7a5715]",
-  danger: "bg-danger-soft text-danger", ink: "bg-ink text-white", sky: "bg-sky-soft text-[#2f5168]",
+  neutral: "bg-sand text-ink-2", berry: "bg-coral text-ink", sage: "bg-mint-soft text-mint-ink", honey: "bg-sun-soft text-[#7a5200]",
+  danger: "bg-danger-soft text-danger", ink: "bg-ink text-white", sky: "bg-cobalt-soft text-cobalt-deep",
 };
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-2xs font-semibold uppercase tracking-[0.08em]", TONE[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-2xs font-bold uppercase tracking-[0.08em]", TONE[tone], className)}>{children}</span>;
 }
 
 export function Price({ price, compare_at, from, size = "md", className }: { price: number; compare_at: number | null; from?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
@@ -104,7 +104,7 @@ export function Price({ price, compare_at, from, size = "md", className }: { pri
   const big = size === "lg" ? "text-2xl" : size === "sm" ? "text-sm" : "text-[15px]";
   return (
     <p className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
-      <span className={cn(big, "font-semibold tabular-nums", sale ? "text-berry" : "text-ink")}>{from && <span className="font-normal text-ink-3 text-[0.85em]">From </span>}{rs(price)}</span>
+      <span className={cn(big, "font-semibold tabular-nums", sale ? "text-coral-ink" : "text-ink")}>{from && <span className="font-normal text-ink-3 text-[0.85em]">From </span>}{rs(price)}</span>
       {sale && <><s className="text-[13px] text-ink-3 tabular-nums" aria-label={`was ${rs(compare_at)}`}>{rs(compare_at)}</s><span className="sr-only">{percentOff({ price, compare_at })}% off</span></>}
     </p>
   );
@@ -115,7 +115,7 @@ export function Stars({ value, size = 14, className }: { value: number; size?: n
   return (
     <span className={cn("inline-flex gap-px", className)} role="img" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={i <= v ? "text-honey" : "text-line-2"}>
+        <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={i <= v ? "text-sun" : "text-line-2"}>
           <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="currentColor" />
         </svg>
       ))}
@@ -130,7 +130,7 @@ export function Breadcrumbs({ items, className }: { items: [string, string?][]; 
         {items.map(([label, href], i) => (
           <li key={i} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true" className="text-line-2">/</span>}
-            {href && i < items.length - 1 ? <a href={href} className="hover:text-ink transition-colors">{label}</a> : <span aria-current="page" className="text-ink-2">{label}</span>}
+            {href && i < items.length - 1 ? <a href={href} className="hover:text-cobalt transition-colors">{label}</a> : <span aria-current="page" className="text-ink-2">{label}</span>}
           </li>
         ))}
       </ol>
@@ -143,8 +143,8 @@ export function SectionHeading({ id, eyebrow, title, text, action, className }: 
     <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4 md:mb-10", className)}>
       <div className="max-w-2xl">
         {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-        <h2 id={id} className="text-[28px] leading-tight md:text-[34px]">{title}</h2>
-        {text && <p className="mt-3 text-[15px] leading-relaxed text-ink-3">{text}</p>}
+        <h2 id={id} className="text-[32px] md:text-[46px]">{title}</h2>
+        {text && <p className="mt-3 text-base leading-relaxed text-ink-3">{text}</p>}
       </div>
       {action}
     </div>
@@ -164,7 +164,7 @@ export function Notice({ tone = "neutral", icon = "info", children, className }:
 export function EmptyState({ icon = "box", title, text, children }: { icon?: string; title: string; text?: ReactNode; children?: ReactNode }) {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
-      <span className="mx-auto mb-5 grid size-14 place-items-center rounded-full bg-sand text-ink-2"><Icon name={icon} size={24} /></span>
+      <span className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-cobalt-soft text-cobalt"><Icon name={icon} size={26} /></span>
       <h2 className="text-2xl">{title}</h2>
       {text && <p className="mt-2 text-[15px] text-ink-3">{text}</p>}
       {children && <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>}

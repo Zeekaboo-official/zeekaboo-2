@@ -1,29 +1,26 @@
+import COLLECTIONS from "./collections.json";
 // SITE CONFIG – what appears where on the storefront, without touching layout code. Store content that changes often
 // (products, categories, brands, banners, page texts, phone, address, delivery fees) is edited in the admin portal.
 export const SITE = {
-  // Home page, top to bottom (each name is a section in src/components/shop/home/). Kept short on purpose: a section
-  // with nothing to show (e.g. "trending" before the first orders) is left out automatically.
-  homeSections: ["hero", "categories", "featured", "promo", "ages", "arrivals", "benefits"] as const,
+  // Home page, top to bottom (each name is a section in src/components/shop/home/). Every section shows something
+  // different: a product appears in at most one product section on the page.
+  homeSections: ["hero", "categories", "featured", "campaign", "ages", "bestsellers", "story", "arrivals", "benefits"] as const,
 
-  // Main menu (desktop bar and phone menu). "categories" opens the mega menu; items with needsSales only appear once
-  // there are real orders; "brands" only when brands with toys exist.
+  // Main menu (desktop bar and phone menu). "mega" opens the Shop panel; needsSales only once there are real orders;
+  // needsBrands only when brands with toys exist.
   mainNav: [
-    { label: "Shop all", href: "/shop" },
-    { label: "Categories", href: "/shop", mega: true },
-    { label: "New arrivals", href: "/shop?type=new&sort=new" },
+    { label: "Shop", href: "/shop", mega: true },
+    { label: "New in", href: "/shop?type=new&sort=new" },
     { label: "Best sellers", href: "/shop?sort=best", needsSales: true },
+    { label: "Gift finder", href: "/gift-finder" },
+    { label: "Collections", href: "/collections" },
     { label: "Brands", href: "/brands", needsBrands: true },
-    { label: "Offers", href: "/shop?type=sale" },
-    { label: "Gift ideas", href: "/category/gifts-activity" },
-  ] as { label: string; href: string; mega?: boolean; needsSales?: boolean; needsBrands?: boolean }[],
+    { label: "Offers", href: "/shop?type=sale", needsSale: true },
+  ] as { label: string; href: string; mega?: boolean; needsSales?: boolean; needsBrands?: boolean; needsSale?: boolean }[],
 
-  // Curated collections in the mega menu (links to filtered lists)
-  collections: [
-    { label: "Toys for babies", href: "/shop?age=0-2" },
-    { label: "Learning & STEM", href: "/category/learning-stem" },
-    { label: "Under Rs 1,500", href: "/shop?max=1500" },
-    { label: "Top picks", href: "/shop?type=featured" },
-  ],
+  // Curated collections: each is a real, filtered list of toys (/collections/<slug>). "query" uses the same filters as
+  // the shop page. The list lives in collections.json (also read by the backend for search-engine titles).
+  collections: COLLECTIONS as { slug: string; title: string; line: string; query: string; tint: number; needsSale?: boolean }[],
 
   searchPlaceholder: "Search toys, games, brands…",
 
@@ -34,7 +31,9 @@ export const SITE = {
       { href: "/shop?type=new&sort=new", label: "New arrivals" },
       { href: "/shop?type=sale", label: "Offers" },
       { href: "/brands", label: "Brands" },
-      { href: "/wishlist", label: "Wish list" },
+      { href: "/gift-finder", label: "Gift finder" },
+      { href: "/collections", label: "Collections" },
+      { href: "/wishlist", label: "Wishlist" },
     ],
     help: [
       { href: "/track-order", label: "Track your order" },
@@ -50,8 +49,8 @@ export const SITE = {
     ],
   },
   newsletter: {
-    title: "Join the Zeekaboo list",
-    text: "New arrivals, gift ideas and offers – a short email, now and then.",
+    title: "Be the first to peek",
+    text: "New arrivals, gift ideas and offers – one friendly email now and then. No spam, unsubscribe any time.",
     button: "Subscribe",
   },
   // shown when the admin portal has no announcement

@@ -26,7 +26,7 @@ export function BoughtTogether({ p, items }: { p: Product; items: Product[] }) {
             <label className={cn("flex w-40 cursor-pointer flex-col gap-2 rounded-card border p-3 transition-colors", on.includes(x.id) ? "border-ink" : "border-line")}>
               <span className="relative aspect-square overflow-hidden rounded-media bg-sand">
                 <ProductImage image={x.images[0]} alt={x.name} artName={x.art} label={false} sizes="160px" />
-                <input type="checkbox" checked={on.includes(x.id)} onChange={() => setOn(on.includes(x.id) ? on.filter((y) => y !== x.id) : [...on, x.id])} className="absolute left-2 top-2 size-[18px] accent-ink" aria-label={`Include ${x.name}`} />
+                <input type="checkbox" checked={on.includes(x.id)} onChange={() => setOn(on.includes(x.id) ? on.filter((y) => y !== x.id) : [...on, x.id])} className="absolute left-2 top-2 size-[18px] accent-cobalt" aria-label={`Include ${x.name}`} />
               </span>
               <span className="line-clamp-2 text-[13px] leading-snug">{i === 0 ? <><b className="font-medium">This toy:</b> {x.name}</> : <a href={url.product(x.slug)} className="hover:underline">{x.name}</a>}</span>
               <span className="text-sm font-semibold tabular-nums">{rs(x.price)}</span>

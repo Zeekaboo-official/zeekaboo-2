@@ -75,7 +75,7 @@ function PaymentList() {
           <Select label="Status" className="w-[calc(50%-4px)] sm:w-44" value={get("status")} onChange={(v) => set({ status: v })}>
             <option value="">All statuses</option>{["pending", "awaiting_verification", "paid", "failed", "refunded", "cancelled"].map((s) => <option key={s} value={s}>{label(s)}</option>)}
           </Select>
-          <label className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="size-4 accent-ink" checked={get("verified") === "1"} onChange={(e) => set({ verified: e.target.checked ? "1" : null })} />Verified only</label>
+          <label className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="size-4 accent-cobalt" checked={get("verified") === "1"} onChange={(e) => set({ verified: e.target.checked ? "1" : null })} />Verified only</label>
         </div>
         {error && <div className="p-4"><ErrorBox error={error} retry={reload} /></div>}
         {loading && !data && <div className="p-4"><Loading /></div>}
@@ -98,7 +98,7 @@ function LogList() {
   return (
     <div className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-        <label className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="size-4 accent-ink" checked={get("invalid") === "1"} onChange={(e) => set({ invalid: e.target.checked ? "1" : null })} />Only messages that failed verification</label>
+        <label className="flex items-center gap-2 text-sm text-ink-2"><input type="checkbox" className="size-4 accent-cobalt" checked={get("invalid") === "1"} onChange={(e) => set({ invalid: e.target.checked ? "1" : null })} />Only messages that failed verification</label>
         <p className="text-xs text-ink-3 sm:ml-auto">Keys, tokens and passwords are hidden by the server.</p>
       </div>
       {error && <div className="p-4"><ErrorBox error={error} retry={reload} /></div>}

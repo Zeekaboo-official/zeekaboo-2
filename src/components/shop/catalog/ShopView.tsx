@@ -26,7 +26,7 @@ function Group({ title, children, defaultOpen = true }: { title: string; childre
 function Check({ checked, onChange, label, count, type = "checkbox", name }: { checked: boolean; onChange(): void; label: string; count?: number; type?: "checkbox" | "radio"; name?: string }) {
   return (
     <label className="flex cursor-pointer items-center gap-3 rounded-media py-1.5 text-sm text-ink-2 hover:text-ink">
-      <input type={type} name={name} checked={checked} onChange={onChange} className="size-4 shrink-0 cursor-pointer accent-ink" />
+      <input type={type} name={name} checked={checked} onChange={onChange} className="size-4 shrink-0 cursor-pointer accent-cobalt" />
       <span className="flex-1">{label}</span>{count !== undefined && <span className="text-xs tabular-nums text-ink-4">{count}</span>}
     </label>
   );
@@ -89,11 +89,12 @@ export function ShopView({ state: fromServer, base, page, category, brand, categ
   if (state.min) chips.push(["min", "", "From " + rs(state.min)]);
   if (state.max) chips.push(["max", "", "Up to " + rs(state.max)]);
   if (state.stock) chips.push(["stock", "", state.stock === "in" ? "In stock" : "Out of stock"]);
+  if (state.rating) chips.push(["rating", "", `${state.rating}★ & up`]);
   state.types.forEach((t) => chips.push(["type", t, types.find(([v]) => v === t)?.[1] || t]));
   const removeChip = (k: string, v: string) => {
     const patch: Partial<ShopState> = k === "q" ? { q: "" } : k === "cat" ? { cats: state.cats.filter((x) => x !== v) } : k === "sub" ? { subs: state.subs.filter((x) => x !== v) }
       : k === "brand" ? { brands: state.brands.filter((x) => x !== v) } : k === "age" ? { ages: state.ages.filter((x) => x !== v) } : k === "type" ? { types: state.types.filter((x) => x !== v) }
-        : k === "min" ? { min: 0 } : k === "max" ? { max: 0 } : { stock: "" };
+        : k === "min" ? { min: 0 } : k === "max" ? { max: 0 } : k === "rating" ? { rating: 0 } : { stock: "" };
     set(patch);
   };
   const pageHref = (pg: number) => { const q = toQuery(fromServer); return base + (q ? q + (pg > 1 ? `&page=${pg}` : "") : pg > 1 ? `?page=${pg}` : ""); };
@@ -123,6 +124,12 @@ export function ShopView({ state: fromServer, base, page, category, brand, categ
       <Group title="Availability" defaultOpen={Boolean(state.stock)}>
         {([["", "All"], ["in", "In stock"], ["out", "Out of stock"]] as const).map(([v, l]) => <Check key={v || "all"} type="radio" name="stock" checked={state.stock === v} onChange={() => set({ stock: v })} label={l} />)}
       </Group>
+      {(state.rating > 0 || ((facets as { rated?: number }).rated || 0) > 0) && (
+        <Group title="Customer rating" defaultOpen={state.rating > 0}>
+          {([[0, "Any rating"], [4, "4★ & up"], [5, "5★ only"]] as const).map(([v, l]) => <Check key={v} type="radio" name="rating" checked={state.rating === v} onChange={() => set({ rating: v })} label={l} count={v === 4 ? (facets as { rated?: number }).rated : undefined} />)}
+          <p className="mt-1 text-xs text-ink-3">From published customer reviews.</p>
+        </Group>
+      )}
       <Group title="Collections" defaultOpen={state.types.length > 0}>{types.map(([v, l]) => <Check key={v} checked={state.types.includes(v)} onChange={() => set({ types: toggle(state.types, v) })} label={l} />)}</Group>
     </form>
   );

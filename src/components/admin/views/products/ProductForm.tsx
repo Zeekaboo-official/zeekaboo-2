@@ -186,7 +186,7 @@ export function ProductForm({ id }: { id: number | null }) {
                         <td className="py-1 pr-2"><input aria-label="Option price" className={cn(fieldClass, "h-9 w-24 text-sm")} type="number" min={0} inputMode="numeric" value={v.price} placeholder={f.price || "—"} onChange={(e) => setV(v.key, { price: e.target.value })} /></td>
                         <td className="py-1 pr-2"><input aria-label="Option was price" className={cn(fieldClass, "h-9 w-24 text-sm")} type="number" min={0} inputMode="numeric" value={v.compare_at} disabled={v.price === ""} title={v.price === "" ? "Uses the product's was price" : undefined} onChange={(e) => setV(v.key, { compare_at: e.target.value })} /></td>
                         <td className="py-1 pr-2"><input aria-label="Option stock" className={cn(fieldClass, "h-9 w-20 text-sm")} type="number" min={0} inputMode="numeric" value={v.stock} onChange={(e) => setV(v.key, { stock: e.target.value })} /></td>
-                        <td className="py-1 pr-2"><input type="checkbox" aria-label="Option on sale" className="size-4 accent-ink" checked={v.active} onChange={(e) => setV(v.key, { active: e.target.checked })} /></td>
+                        <td className="py-1 pr-2"><input type="checkbox" aria-label="Option on sale" className="size-4 accent-cobalt" checked={v.active} onChange={(e) => setV(v.key, { active: e.target.checked })} /></td>
                         <td className="whitespace-nowrap py-1">
                           <RowBtn label="Move up" icon="chevU" disabled={i === 0} onClick={() => moveV(i, -1)} />
                           <RowBtn label="Move down" icon="chevD" disabled={i === f.variants.length - 1} onClick={() => moveV(i, 1)} />

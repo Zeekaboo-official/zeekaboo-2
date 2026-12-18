@@ -25,12 +25,12 @@ export function AreaChart({ data, label, format = (n: number) => String(n) }: { 
           <g key={t}><line x1={P.l} x2={W - P.r} y1={Y(t)} y2={Y(t)} stroke="var(--color-line)" strokeDasharray={t ? "3 4" : undefined} />
             <text x={P.l - 8} y={Y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-ink-3)">{fmtK(t)}</text></g>
         ))}
-        <path d={area} fill="var(--color-berry)" opacity="0.08" />
-        <path d={line} fill="none" stroke="var(--color-berry)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="var(--color-cobalt)" opacity="0.08" />
+        <path d={line} fill="none" stroke="var(--color-cobalt)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {data.map((d, i) => (i % Math.ceil(data.length / 6) === 0 || i === data.length - 1) && (
           <text key={d.x} x={X(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="11" fill="var(--color-ink-3)">{new Date(d.x + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</text>
         ))}
-        {h && hover !== null && <><line x1={X(hover)} x2={X(hover)} y1={P.t} y2={H - P.b} stroke="var(--color-ink-4)" /><circle cx={X(hover)} cy={Y(h.y)} r="4" fill="var(--color-berry)" stroke="#fff" strokeWidth="2" /></>}
+        {h && hover !== null && <><line x1={X(hover)} x2={X(hover)} y1={P.t} y2={H - P.b} stroke="var(--color-ink-4)" /><circle cx={X(hover)} cy={Y(h.y)} r="4" fill="var(--color-cobalt)" stroke="#fff" strokeWidth="2" /></>}
       </svg>
       {h && hover !== null && (
         <div className="pointer-events-none absolute top-0 rounded-field bg-ink px-2.5 py-1.5 text-xs text-white shadow-pop" style={{ left: `${(X(hover) / W) * 100}%`, transform: `translateX(${hover > data.length / 2 ? "-105%" : "5%"})` }}>
@@ -53,7 +53,7 @@ export function BarList({ items, format = (n: number) => String(n), empty = "No 
             {i.href ? <a href={i.href} className="truncate hover:underline">{i.label}</a> : <span className="truncate">{i.label}</span>}
             <span className="shrink-0 tabular-nums text-ink-2">{format(i.value)}{i.sub && <span className="ml-1.5 text-xs text-ink-3">{i.sub}</span>}</span>
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sand"><div className="h-full rounded-full bg-ink" style={{ width: `${(i.value / max) * 100}%` }} /></div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sand"><div className="h-full rounded-full bg-cobalt" style={{ width: `${(i.value / max) * 100}%` }} /></div>
         </li>
       ))}
     </ul>

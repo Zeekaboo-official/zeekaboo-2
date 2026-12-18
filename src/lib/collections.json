@@ -1,0 +1,59 @@
+[
+  {
+    "slug": "first-toys",
+    "title": "First toys",
+    "line": "Soft, safe and full of surprises for the first two years.",
+    "query": "age=0-2",
+    "tint": 2
+  },
+  {
+    "slug": "gifts-under-2000",
+    "title": "Gifts under Rs 2,000",
+    "line": "Thoughtful presents that don't break the bank.",
+    "query": "max=2000&stock=in",
+    "tint": 1
+  },
+  {
+    "slug": "stem-starters",
+    "title": "STEM starters",
+    "line": "Science kits, robots and circuits for curious minds.",
+    "query": "cat=learning-stem",
+    "tint": 0
+  },
+  {
+    "slug": "rainy-day-play",
+    "title": "Rainy-day play",
+    "line": "Puzzles, games and crafts for indoor afternoons.",
+    "query": "cat=games-puzzles,art-craft",
+    "tint": 4
+  },
+  {
+    "slug": "outdoor-adventures",
+    "title": "Outdoor adventures",
+    "line": "Ride-ons, balls, bubbles and kites for fresh air.",
+    "query": "cat=outdoor-ride-ons",
+    "tint": 3
+  },
+  {
+    "slug": "make-believe",
+    "title": "Make-believe",
+    "line": "Kitchens, doctor kits, dolls and dress-up.",
+    "query": "cat=dolls-pretend-play",
+    "tint": 5
+  },
+  {
+    "slug": "big-gifts",
+    "title": "Big birthday gifts",
+    "line": "Show-stopping presents from Rs 5,000.",
+    "query": "min=5000&stock=in",
+    "tint": 0
+  },
+  {
+    "slug": "on-offer",
+    "title": "On offer",
+    "line": "Toys with a lower price right now.",
+    "query": "type=sale",
+    "tint": 1,
+    "needsSale": true
+  }
+]

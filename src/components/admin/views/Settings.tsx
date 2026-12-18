@@ -16,7 +16,7 @@ interface S {
   announcements: string[]; social: { instagram: string; facebook: string; tiktok: string; youtube?: string };
   delivery: { karachiFee: number; otherFee: number; freeOver: number; karachiDays: string; otherDays: string }; cities: string[];
   payments: { cod: boolean; bank: boolean; payfast: boolean }; bankAccounts: string; seo: { title: string; description: string };
-  lowStockAlert: number; videos?: Video[]; stats?: { enabled: boolean; hidden: boolean; title: string; items: { value: string; label: string; text: string }[] };
+  lowStockAlert: number; giftWrap?: { enabled: boolean; fee: number }; videos?: Video[]; stats?: { enabled: boolean; hidden: boolean; title: string; items: { value: string; label: string; text: string }[] };
 }
 interface D { settings: S; payfastConfigured: boolean; payfastMode: string; paymentStatus: Record<string, { label: string; switchedOn: boolean; ready: boolean }>; emailConfigured: boolean; whatsappConfigured: boolean; storage: string }
 
@@ -53,7 +53,7 @@ export function Settings() {
     const body = {
       storeName: f.storeName, tagline: f.tagline, whatsapp: f.whatsapp, phone: f.phone, email: f.email, address: f.address, mapsQuery: f.mapsQuery, hours: f.hours,
       social: f.social, announcements: f.announcements, stats: f.stats, payments: f.payments, bankAccounts: f.bankAccounts, delivery: f.delivery,
-      cities: f.cities, videos: f.videos, seo: f.seo, lowStockAlert: f.lowStockAlert,
+      cities: f.cities, videos: f.videos, seo: f.seo, lowStockAlert: f.lowStockAlert, giftWrap: f.giftWrap,
     };
     try { const r = await adminApi<{ settings: S }>("/settings", { method: "PUT", body }); setF(toF(r.settings)); toast("Settings saved. The shop updates within a few seconds."); }
     catch (x) { setErr(errorText(x)); toast(errorText(x), "error"); }
@@ -101,6 +101,12 @@ export function Settings() {
               </div>
               <TextArea id="s-bank" label="Accounts for bank / wallet transfer" rows={4} maxLength={2000} placeholder={"Meezan Bank – Zeekaboo – 0123 4567890123\nIBAN: PK00 MEZN 0000 0000 0000 0000"} value={f.bankAccounts} onChange={(e) => set("bankAccounts", e.target.value)}
                 hint="Shown to customers who choose bank transfer. While this is empty, bank transfer is not available." />
+            </Section>
+
+            <Section id="giftwrap" title="Gift wrapping">
+              <Toggle checked={Boolean(f.giftWrap?.enabled)} onChange={(v) => set("giftWrap", { fee: f.giftWrap?.fee ?? 250, enabled: v })} label="Offer gift wrapping at checkout"
+                hint="Only switch this on when your team wraps orders. Customers can add a card message; it shows on the order and in the order email." />
+              {f.giftWrap?.enabled && <div className="mt-4 max-w-xs"><TextField id="gw-fee" label="Price (Rs)" type="number" min={0} max={5000} hint="0 = free" value={f.giftWrap.fee} onChange={(e) => set("giftWrap", { enabled: true, fee: Number(e.target.value) })} /></div>}
             </Section>
 
             <Section id="delivery" title="Delivery">

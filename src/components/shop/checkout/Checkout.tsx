@@ -17,7 +17,7 @@ import { Button, ButtonLink, EmptyState, Notice, Skeleton, TextArea, cn, fieldCl
 import { ToyArt } from "@/components/shop/product/ProductImage";
 
 interface QuoteLine { id: number; variant?: number | null; variant_name?: string; name: string; price: number; qty: number; stock: number; image?: string }
-interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; deliveryFee: number; total: number; couponError?: string }
+interface Quote { lines: QuoteLine[]; subtotal: number; discount: number; deliveryFee: number; giftWrapFee?: number; total: number; couponError?: string }
 type Fields = { first_name: string; last_name: string; email: string; phone: string; province: string; city: string; area: string; street: string; house: string; postal_code: string; notes: string };
 
 const PROVINCES = ["Sindh", "Punjab", "Khyber Pakhtunkhwa", "Balochistan", "Islamabad Capital Territory", "Gilgit-Baltistan", "Azad Jammu & Kashmir"];
@@ -57,6 +57,8 @@ export function Checkout() {
   const [pay, setPay] = useState<PaymentOption["id"] | "">((usable.find((o) => o.id === "online") || usable[0])?.id || "");
   const [coupon, setCoupon] = useState(""); const [couponInput, setCouponInput] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null); const [quoteErr, setQuoteErr] = useState("");
+  const wrapOffer = boot.settings.giftWrap || null;
+  const [wrap, setWrap] = useState(false); const [wrapMsg, setWrapMsg] = useState("");
   const [busy, setBusy] = useState(false); const [formErr, setFormErr] = useState("");
   const [pend, setPend] = useState<ReturnType<typeof getPending>>(null);
   const orderKey = useRef("");
@@ -92,11 +94,11 @@ export function Checkout() {
     const list = cartItems();
     if (!list.length) return;
     try {
-      const q = await api<Quote>("/cart/quote", { method: "POST", body: { items: list, city: f.city, coupon } });
+      const q = await api<Quote>("/cart/quote", { method: "POST", body: { items: list, city: f.city, coupon, gift_wrap: wrap } });
       setQuote(q); setQuoteErr(""); syncInfo(q.lines);
     } catch (e) { setQuoteErr(e instanceof ShopError ? e.message : "Your total could not be worked out."); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [itemsKey, f.city, coupon, syncInfo, cartItems]);
+  }, [itemsKey, f.city, coupon, wrap, syncInfo, cartItems]);
   useEffect(() => { if (ready) refresh(); }, [ready, refresh]);
 
   const set = (k: keyof Fields, v: string) => { setF((o) => ({ ...o, [k]: v })); if (bad[k]) setBad((b) => ({ ...b, [k]: false })); };
@@ -128,7 +130,7 @@ export function Checkout() {
     try { localStorage.setItem("zk-customer", JSON.stringify({ ...customer, notes: undefined })); } catch { /* private mode */ }
     setBusy(true); setFormErr("");
     try {
-      const r = await api<{ next: string; number?: string }>("/orders", { method: "POST", body: { customer, items: cartItems(), coupon, payment_option: sel.id, payment_method: sel.method, idempotency_key: orderKey.current } });
+      const r = await api<{ next: string; number?: string }>("/orders", { method: "POST", body: { customer, items: cartItems(), coupon, gift_wrap: wrap, gift_message: wrap ? wrapMsg.trim() : "", payment_option: sel.id, payment_method: sel.method, idempotency_key: orderKey.current } });
       if (me.customer && saveAddr) {
         const address = [customer.house, customer.street, customer.area].filter(Boolean).join(", ");
         await api("/account/addresses", { method: "POST", body: { label: "Home", name: `${customer.first_name} ${customer.last_name}`, phone, city: customer.city, address } }).catch(() => {});
@@ -220,10 +222,19 @@ export function Checkout() {
               {field("street", "Street address", "Please enter your street address", { autoComplete: "address-line1", maxLength: 200, placeholder: "Street, road, nearby landmark", required: true })}
               {field("house", "House / apartment no.", "", { autoComplete: "address-line2", maxLength: 80, placeholder: "House 12, Flat B-4" }, undefined, true)}
               {field("postal_code", "Postal code", "Postal code should be 5 digits", { inputMode: "numeric", autoComplete: "postal-code", maxLength: 5, placeholder: "75300" }, undefined, true)}
-              <TextArea id="c-notes" wrap="sm:col-span-2" label="Delivery instructions" optional maxLength={300} placeholder="Gift wrap, best time to deliver, call before coming…" value={f.notes} onChange={(e) => set("notes", e.target.value)} className="min-h-20" />
+              <TextArea id="c-notes" wrap="sm:col-span-2" label="Delivery instructions" optional maxLength={300} placeholder="Best time to deliver, call before coming…" value={f.notes} onChange={(e) => set("notes", e.target.value)} className="min-h-20" />
             </div>
             <p className="mt-5 flex items-center gap-2 text-sm text-ink-3"><Icon name="truck" size={17} />Standard delivery · Karachi {fee(D.karachiFee)} ({D.karachiDays}) · other cities {fee(D.otherFee)} ({D.otherDays}){D.freeOver ? ` · free over ${rs(D.freeOver)}` : ""}</p>
-            {me.customer && <label className="mt-4 flex items-center gap-3 text-sm text-ink-2"><input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} className="size-4 accent-ink" />Save this address to my account</label>}
+            {wrapOffer && (
+              <div className="mt-6 rounded-2xl bg-coral-soft p-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} className="mt-1 size-[18px] accent-cobalt" />
+                  <span><span className="flex items-center gap-2 font-semibold"><Icon name="gift" size={18} />Gift wrap this order</span><span className="text-sm text-ink-3">Wrapped by our team with a handwritten card · {wrapOffer.fee ? rs(wrapOffer.fee) : "Free"}</span></span>
+                </label>
+                {wrap && <TextArea id="c-giftmsg" wrap="mt-3" label="Message for the card" optional maxLength={300} rows={2} placeholder="Happy birthday, Ali! Love, Sara" value={wrapMsg} onChange={(e) => setWrapMsg(e.target.value)} />}
+              </div>
+            )}
+            {me.customer && <label className="mt-4 flex items-center gap-3 text-sm text-ink-2"><input type="checkbox" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} className="size-4 accent-cobalt" />Save this address to my account</label>}
           </Step>
 
           <Step n={3} id="h-pay" title="Payment">
@@ -232,7 +243,7 @@ export function Checkout() {
                 {options.map((o) => (
                   <div key={o.id} className={cn("bg-surface", pay === o.id && "bg-sand/40")}>
                     <label className={cn("flex cursor-pointer items-center gap-4 px-5 py-4", !o.available && "cursor-not-allowed opacity-60")}>
-                      <input type="radio" name="pay" value={o.id} checked={pay === o.id} disabled={!o.available} onChange={() => setPay(o.id)} className="size-[18px] accent-ink" />
+                      <input type="radio" name="pay" value={o.id} checked={pay === o.id} disabled={!o.available} onChange={() => setPay(o.id)} className="size-[18px] accent-cobalt" />
                       <span className="flex-1"><span className="block text-[15px] font-medium">{TITLE[o.id][0]}</span><span className="block text-[13px] text-ink-3">{o.available ? TITLE[o.id][1] : "Not available yet – coming soon."}</span></span>
                       <Icon name={TITLE[o.id][2]} size={22} className="text-ink-3" />
                     </label>
@@ -278,8 +289,9 @@ export function Checkout() {
                 {quote.couponError ? <p className="mt-2 text-[13px] text-danger" role="alert">{quote.couponError}</p> : coupon && quote.discount ? <p className="mt-2 flex items-center gap-1.5 text-[13px] text-sage"><Icon name="check" size={15} />Code {coupon} applied</p> : null}
                 <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm">
                   <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular-nums">{rs(quote.subtotal)}</dd></div>
-                  {quote.discount > 0 && <div className="flex justify-between text-berry"><dt>Discount</dt><dd className="tabular-nums">− {rs(quote.discount)}</dd></div>}
+                  {quote.discount > 0 && <div className="flex justify-between text-coral-ink"><dt>Discount</dt><dd className="tabular-nums">− {rs(quote.discount)}</dd></div>}
                   <div className="flex justify-between"><dt className="text-ink-2">Delivery ({f.city})</dt><dd className="tabular-nums">{quote.deliveryFee ? rs(quote.deliveryFee) : "Free"}</dd></div>
+                  {wrap && quote.giftWrapFee !== undefined && <div className="flex justify-between"><dt className="text-ink-2">Gift wrapping</dt><dd className="tabular-nums">{quote.giftWrapFee ? rs(quote.giftWrapFee) : "Free"}</dd></div>}
                   <div id="order-total" className="flex items-baseline justify-between border-t border-line pt-4 text-base"><dt className="font-medium">Total</dt><dd className="text-xl font-semibold tabular-nums">{rs(quote.total)}</dd></div>
                 </dl>
                 {D.freeOver > 0 && quote.deliveryFee > 0 && <p className="mt-3 text-[13px] text-ink-3">Add {rs(D.freeOver - (quote.subtotal - quote.discount))} more for free delivery.</p>}

@@ -119,6 +119,7 @@ export function OrderView({ order: o, bankAccounts, token, isNew, pay }: { order
               <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="tabular-nums">{rs(o.subtotal)}</dd></div>
               {o.discount > 0 && <div className="flex justify-between text-berry"><dt>Discount{o.coupon_code ? ` (${o.coupon_code})` : ""}</dt><dd className="tabular-nums">− {rs(o.discount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-ink-2">Delivery</dt><dd className="tabular-nums">{o.delivery_fee ? rs(o.delivery_fee) : "Free"}</dd></div>
+              {o.gift_wrap && <div className="flex justify-between"><dt className="text-ink-2">Gift wrapping{o.gift_message ? <span className="block text-xs text-ink-3">Card: “{o.gift_message}”</span> : null}</dt><dd className="tabular-nums">{o.gift_wrap_fee ? rs(o.gift_wrap_fee) : "Free"}</dd></div>}
               <div id="order-total" className="flex items-baseline justify-between border-t border-line pt-3.5"><dt className="font-medium">Total</dt><dd className="text-lg font-semibold tabular-nums">{rs(o.total)}</dd></div>
             </dl>
           </div>
