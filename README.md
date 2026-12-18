@@ -1,25 +1,29 @@
-# Zeekaboo – online toy shop (version 7)
+# Zeekaboo – online toy shop (version 8)
 
 Zeekaboo's website: the customer storefront, customer accounts, checkout (Cash on Delivery, bank transfer, card and
 wallet through PayFast), order tracking, emails, and a separate **admin portal**. It runs as **one Cloudflare Worker**
 that deploys from GitHub. Data is in **Neon PostgreSQL** (through Cloudflare Hyperdrive) and uploaded photos are in
 **Cloudflare R2**.
 
-**Version 7 (December 2026)** rebuilds everything the visitor and the shop team see:
+**Version 8 (December 2026)** is a brand and experience transformation on top of version 7's platform:
 
-- a new, quiet **design system** (Tailwind CSS 4, one token file) and a new storefront: header with search
-  suggestions, a mega menu, a horizontal category bar, a short home page, shop with filters and numbered pages,
-  product page (gallery with zoom and full-screen viewer, options such as size or colour, buy now, reviews, bought
-  together, recently viewed), **brands index**, **compare** (up to four toys), wishlist, accounts, checkout and order tracking;
-- a **new admin portal in React** (`/admin`) replacing the old HTML admin: dashboard with charts, orders with refunds,
-  PayFast payments, products with options (variants), bulk actions, image gallery management, categories with
-  ordering and types, brands, inventory, customers, discount codes, reviews, banners, pages, messages, subscribers,
-  store settings, admin users with **roles** (owner, manager, staff) and an **audit log**;
-- backend additions: product options with their own stock, refunds, roles checked on the server, audit log, PayFast
-  hardening (retry baskets, duplicate-transaction and currency checks). One additive database update:
-  `database/migrations/010_v7_commerce.sql`.
+- a **new brand identity** – the "zeekaboo" wordmark whose last two o's are peeking eyes, and **Peeko**, the icon of two
+  eyes peeking over an edge (light/dark, horizontal/stacked versions, favicon, app icons, social image) and a
+  **colourful, premium design system**: cobalt and coral with sunshine, mint, lavender and tangerine accents on warm
+  cream, Bricolage Grotesque + Inter (guide: `docs/BRAND.md`);
+- a **rebuilt storefront**: one-row branded header with a **Shop mega menu** (the old scrolling category strip is gone),
+  a phone menu drawer, a campaign-style home page whose sections **never repeat a product** (hero, category bento, team
+  picks, one editorial campaign, shop by age, real best sellers, brand story, new arrivals, benefits), premium product
+  cards with hover photo, badges and **quick view**, product page with a **sticky mobile buy bar**, colourful category
+  banners with their types, a **rating filter** (real reviews only), the **gift finder**, **curated collections** and
+  optional **gift wrapping** with a card message;
+- the **admin portal** restyled as a calm SaaS tool in the brand's colours (dark sidebar, cobalt actions);
+- one additive database update: `database/migrations/011_v8_gift_wrap.sql`.
 
-Report with test results and known limitations: `docs/V7_REPORT.md`.
+Version 7 (the same month) rebuilt the platform: Next.js + Tailwind storefront, the React admin portal with roles and
+audit log, product options, refunds and PayFast hardening (`docs/V7_REPORT.md`).
+
+Report with test results, what still needs real accounts and known limitations: `docs/V8_REPORT.md`.
 
 Contents: [1 How it works](#1-how-it-works) · [2 Folder structure](#2-folder-structure) ·
 [3 Run it on your computer](#3-run-it-on-your-computer) · [4 Settings and secrets](#4-settings-and-secrets) ·
@@ -88,6 +92,7 @@ Hourly Cron Trigger → cancel online orders unpaid for 24 h, delete expired ses
 ├── tools/                            catalog.js (build the catalogue files) · catalog-photos.js (photos named by SKU)
 ├── tests/                            api/ (backend) · seo/ (search-engine parity) · e2e/ (browser) · support/ (mocks)
 ├── docs/                             guides (section 12)
+├── tools/brand/                      brand file generator (wordmark outlines, icon, PNG sizes)
 ├── wrangler.jsonc                    Cloudflare Worker settings (bindings, build command, non-secret vars)
 ├── next.config.ts  open-next.config.ts  postcss.config.mjs  tsconfig.json
 ├── server.js                         Express backend on Node.js (local development)
@@ -154,10 +159,10 @@ payment option is shown as unavailable and cannot be chosen; Cash on Delivery ke
 
 ## 5. Database (Neon)
 
-**Version 7 needs `database/migrations/010_v7_commerce.sql`**, and `009_catalog_v6.sql` before it if the live database
-does not have it yet. The live site in December 2026 ran version 5, so it needs **both, in order: 009 then 010**.
-Both only **add** tables and columns (010: product options, refunds, audit log, payment attempts, the "manager" role)
-and change no existing rows. Make a Neon branch (backup) first, then run them once: Neon → SQL Editor → paste the file
+**Version 8 needs `database/migrations/011_v8_gift_wrap.sql`**, and before it `009_catalog_v6.sql` and
+`010_v7_commerce.sql` if the live database does not have them yet. The live site in December 2026 ran version 5, so it
+needs **all three, in order: 009, 010, 011**. They only **add** tables and columns (010: product options, refunds,
+audit log, payment attempts, the "manager" role; 011: gift wrapping on orders) and change no existing rows. Make a Neon branch (backup) first, then run them once: Neon → SQL Editor → paste the file
 → Run (or `DATABASE_URL=… npm run migrate`, which applies only files not applied yet). Until they are run the shop
 keeps working; options, refunds and the audit log stay unavailable.
 
@@ -165,7 +170,7 @@ keeps working; options, refunds and the audit log stay unavailable.
 `DATABASE_URL=… npm run catalog:import`). Safe to run again; existing products are never changed. Read
 `database/catalog/README.md` first (prices, stock and photos must be checked).
 
-New database: run all of `database/setup.sql` (includes 009 and 010), then `database/seed.sql`. Give Hyperdrive
+New database: run all of `database/setup.sql` (includes 009, 010 and 011), then `database/seed.sql`. Give Hyperdrive
 Neon's **direct** connection string (pooling **off**, `?sslmode=require`). Details: `docs/POSTGRESQL.md`.
 
 Never run `DROP`, `TRUNCATE` or `DELETE` on the live database without a backup (Neon → Branches).
@@ -192,11 +197,11 @@ npm run build     # checks + full build + bundle into dist/ without uploading
 npm run deploy    # checks + build + upload
 ```
 
-**Order for going live with version 7:** 1) back up (Neon branch), 2) run migrations 009 and 010, 3) deploy,
+**Order for going live with version 8:** 1) back up (Neon branch), 2) run migrations 009, 010 and 011, 3) deploy,
 4) open `/healthz`, the home page, a product, `/admin`. Step by step with checks and rollback: `docs/LIVE_DEPLOYMENT.md`.
 
 **Rollback:** Workers & Pages → your Worker → Deployments → previous version → **Rollback**. Older versions work with
-a database that has 009 and 010 (they ignore the new tables and columns).
+a database that has 009, 010 and 011 (they ignore the new tables and columns).
 
 ## 7. Updating through GitHub
 
@@ -228,9 +233,13 @@ Latest results: `docs/V7_REPORT.md`.
 |---|---|
 | Products, options, prices, stock, photos, categories, brands, coupons, banners, page texts, announcements, delivery fees, payment options, contact details | **Admin portal** (`/admin`) – no code needed |
 | Who may do what in the admin portal | Admin → Admin users (roles); the role rules are in `backend/middleware/permissions.js` |
-| Colours, fonts, corner rounding, shadows | `src/app/globals.css` (`@theme` tokens) |
+| Colours, fonts, corner rounding, shadows | `src/app/globals.css` (`@theme` tokens) – brand rules in `docs/BRAND.md` |
+| Logo and icons | `public/brand/`, `public/icons/`, React: `src/components/ui/Logo.tsx` (generated by `tools/brand/`) |
+| Category / age colours | `src/lib/brand.ts` |
+| Curated collections | `src/lib/collections.json` (title, line, filters – also used for search-engine titles) |
+| Gift wrapping (on/off, price) | Admin → Store settings → Gift wrapping (off until you offer it) |
 | Buttons, fields, badges and other building blocks | `src/components/ui/primitives.tsx` |
-| Home page section order, menu, footer links, newsletter texts | `src/lib/site.ts` |
+| Home page section order, main menu, footer links, newsletter texts | `src/lib/site.ts` |
 | A storefront page | `src/app/(shop)/<address>/page.tsx` and its components in `src/components/shop/` |
 | An admin screen | `src/app/admin/(portal)/<screen>/page.tsx` and `src/components/admin/views/` |
 | A new information page | Admin → Pages → Add page; it appears at `/page/<link-name>` |
@@ -267,7 +276,9 @@ Uploads are resized into 480 px and 1200 px WebP versions; pages pick the right 
 
 | Guide | |
 |---|---|
-| `docs/V7_REPORT.md` | version 7: what changed, test results, PayFast status, photos, known limitations |
+| `docs/V8_REPORT.md` | version 8: brand and experience transformation, test results, photos, what needs real accounts |
+| `docs/BRAND.md` | logo, icon, colours, type, shapes – how to use the brand |
+| `docs/V7_REPORT.md` | version 7: platform rebuild, admin portal, PayFast status |
 | `docs/CLOUDFLARE_DEPLOYMENT.md` | first setup: Neon, Hyperdrive, R2, GitHub, secrets, domain, PayFast |
 | `docs/LIVE_DEPLOYMENT.md` | moving the live zeekaboo.com safely, with checks and rollback |
 | `docs/LOCAL_DEVELOPMENT.md` | running everything on your computer |

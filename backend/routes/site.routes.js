@@ -52,7 +52,7 @@ r.get('/sitemap.xml', h(async (req, res) => {
   const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
   const pageDate = Object.fromEntries(pages.rows.map((p) => [p.slug, p.updated_at]));
   const u = (loc, mod) => `<url><loc>${config.baseUrl}${loc.replace(/&/g, '&amp;')}</loc>${mod ? `<lastmod>${day(mod)}</lastmod>` : ''}</url>`;
-  const urls = [u('/'), u('/shop'), ...(brands.some((b) => b.product_count > 0) ? [u('/brands')] : []),
+  const urls = [u('/'), u('/shop'), u('/gift-finder'), u('/collections'), ...require('../../src/lib/collections.json').filter((c) => !c.needsSale).map((c) => u('/collections/' + c.slug)), ...(brands.some((b) => b.product_count > 0) ? [u('/brands')] : []),
     ...Object.keys(TEXT).map((slug) => u(ADDR.url.page(slug), pageDate[slug])),
     ...cats.rows.map((c) => u(ADDR.url.category(c.slug))),
     ...brands.filter((b) => b.product_count > 0).map((b) => u(ADDR.url.brand(b.slug))),

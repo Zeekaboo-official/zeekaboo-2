@@ -23,7 +23,7 @@ if (failed === before) ok(`${js.length} files are valid`);
 
 console.log('Checking required files…');
 const need = ['server.js', 'package.json', 'wrangler.jsonc', 'worker/index.js', 'public/_headers', 'database/migrations/001_schema.sql', 'public/pages/404.html', 'next.config.ts', 'src/app/layout.tsx',
-  'src/app/admin/(portal)/layout.tsx', 'public/assets/pay.css', 'public/fonts/inter-latin.woff2'];
+  'src/app/admin/(portal)/layout.tsx', 'public/assets/pay.css', 'public/fonts/inter-latin.woff2', 'public/fonts/bricolage-latin.woff2', 'public/brand/wordmark.svg', 'public/icons/favicon.svg', 'database/migrations/011_v8_gift_wrap.sql'];
 const missing = need.filter((f) => !fs.existsSync(path.join(root, f)));
 missing.forEach((f) => fail(`missing ${f}`));
 if (!missing.length) ok('all required files present');

@@ -101,7 +101,7 @@ const SUB_SLUG_SQL = "trim(both '-' from regexp_replace(lower(p.subcategory), '[
 
 // Filters (all optional, combine with AND; values inside one filter combine with OR):
 //   cat=slug[,slug]  sub=subcategory-slug[,…]  brand=slug[,slug]  age=0-2[,3-5]  min= max= (Rs)  stock=in|out
-//   type=new,featured,sale,best,trending  q=search  ids=1,2,3  exclude=id
+//   type=new,featured,sale,best,trending  q=search  ids=1,2,3  exclude=id  rating=1..5 (average of published reviews)
 //   sale=1 and featured=1 still work (older links)
 // skip: filter names to leave out (used for the filter counts)
 function buildWhere(q, f, skip = []) {
@@ -124,6 +124,9 @@ function buildWhere(q, f, skip = []) {
   const min = int(q.min, 0); const max = int(q.max, 0);
   if (min > 0 && !skip.includes('price')) add('p.price >= ?', min);
   if (max > 0 && !skip.includes('price')) add('p.price <= ?', max);
+  // rating=4: only toys whose published reviews average 4 stars or more (real reviews only)
+  const minRating = Math.min(5, Math.max(0, int(q.rating, 0)));
+  if (minRating > 0 && f.ratings && !skip.includes('rating')) add('(SELECT AVG(r.rating) FROM reviews r WHERE r.product_id = p.id AND r.published = TRUE AND r.rating IS NOT NULL) >= ?', minRating);
   if (q.stock === 'in') where.push('p.stock > 0');
   if (q.stock === 'out') where.push('p.stock <= 0');
   const types = new Set(list(q.type, 10));
@@ -171,11 +174,14 @@ async function facets(q = {}) {
   if (!f.v6) return { brands: [], subcategories: [] };
   const b = buildWhere(q, f, ['brand']);
   const s = buildWhere(q, f, ['sub']);
-  const [brands, subs] = await Promise.all([
+  const rq = f.ratings ? buildWhere({ ...q, rating: '4' }, f) : null;
+  const [brands, subs, rated] = await Promise.all([
     query(`SELECT b.slug, b.name, COUNT(*)::int AS count ${from} WHERE ${b.where} AND b.id IS NOT NULL GROUP BY b.slug, b.name ORDER BY b.name`, b.params),
     query(`SELECT MIN(p.subcategory) AS name, ${SUB_SLUG_SQL} AS slug, COUNT(*)::int AS count ${from} WHERE ${s.where} AND p.subcategory <> '' GROUP BY 2 ORDER BY 1`, s.params),
+    rq ? query(`SELECT COUNT(*)::int AS n ${from} WHERE ${rq.where}`, rq.params) : { rows: [{ n: 0 }] },
   ]);
-  return { brands: brands.rows, subcategories: subs.rows };
+  // rated: how many toys in this list have an average of 4 stars or more from published reviews
+  return { brands: brands.rows, subcategories: subs.rows, rated: rated.rows[0].n };
 }
 
 async function getProduct(slug, { includeHidden = false } = {}) {
@@ -242,6 +248,20 @@ async function listCategories({ all = false } = {}) {
   return r.rows.map((c) => ({ ...c, extra_art: json(c.extra_art, []) }));
 }
 
+// A photo for each category tile when the category has no image of its own: the main photo of one of its toys
+// (top picks first). Map category id → { small, large }.
+async function categoryCovers() {
+  const r = await query(`SELECT DISTINCT ON (p.category_id) p.category_id, i.small, i.large FROM products p
+    JOIN product_images i ON i.product_id = p.id AND i.position = (SELECT MIN(position) FROM product_images WHERE product_id = p.id)
+    WHERE p.active = TRUE AND p.category_id IS NOT NULL ORDER BY p.category_id, p.featured DESC, p.stock > 0 DESC, p.id`);
+  return new Map(r.rows.map((x) => [x.category_id, { small: x.small, large: x.large }]));
+}
+
+// Are there toys with a lower price right now (offers)?
+async function hasOffers() {
+  return (await query('SELECT 1 FROM products WHERE active = TRUE AND compare_at IS NOT NULL AND compare_at > price LIMIT 1')).rows.length > 0;
+}
+
 // Subcategories with toys, per category id (header mega menu and category pages)
 async function categorySubs() {
   const f = await features();
@@ -297,6 +317,6 @@ async function countActive() {
 }
 
 module.exports = {
-  countActive, categoryAges, categorySubs, hasSales, listProducts, facets, getProduct, related, boughtTogether, suggest,
+  countActive, categoryAges, categorySubs, categoryCovers, hasOffers, hasSales, listProducts, facets, getProduct, related, boughtTogether, suggest,
   listCategories, listBrands, getBrand, shape, withImages, features, cols, variantsOf, PRODUCT_COLS,
 };

@@ -122,14 +122,26 @@ async function loadLines(client, items, { lock = false } = {}) {
 }
 const lineName = (l) => (l.variant_name ? `${l.name} (${l.variant_name})` : l.name);
 
-async function quote({ items, city, coupon }) {
+// Gift wrapping: only when the owner has switched it on and the database has the columns (migration 011)
+let giftCols = null;
+async function giftWrapReady(settings) {
+  if (!settings.giftWrap || !settings.giftWrap.enabled) return false;
+  if (giftCols === null) {
+    try { giftCols = (await query("SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'orders' AND column_name = 'gift_wrap'")).rows.length > 0; } catch { giftCols = false; }
+  }
+  return giftCols;
+}
+const giftFeeOf = (settings) => Math.max(0, Math.round(Number(settings.giftWrap && settings.giftWrap.fee) || 0));
+
+async function quote({ items, city, coupon, giftWrap }) {
   const settings = await getSettings();
   const lines = await loadLines({ query }, items);
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   let discount = 0; let couponError = '';
   try { ({ discount } = await evaluateCoupon({ query }, coupon, subtotal)); } catch (e) { if (!e.expose) throw e; couponError = e.message; }
   const fee = lines.length ? deliveryFee(settings, city || 'Karachi', subtotal - discount) : 0;
-  return { lines, subtotal, discount, couponError, deliveryFee: fee, total: subtotal - discount + fee };
+  const wrap = lines.length && giftWrap && (await giftWrapReady(settings)) ? giftFeeOf(settings) : 0;
+  return { lines, subtotal, discount, couponError, deliveryFee: fee, giftWrapFee: wrap, total: subtotal - discount + fee + wrap };
 }
 
 const addEvent = (client, orderId, message) => client.query('INSERT INTO order_events(order_id, message) VALUES ($1,$2)', [orderId, String(message).slice(0, 500)]);
@@ -200,7 +212,9 @@ async function createOrder(input, { customerId = null } = {}) {
       const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
       const { coupon, discount } = await evaluateCoupon(client, input.coupon, subtotal, { lock: true });
       const fee = deliveryFee(settings, city, subtotal - discount);
-      const total = subtotal - discount + fee;
+      const wrapOn = Boolean(input.gift_wrap) && (await giftWrapReady(settings));
+      const wrapFee = wrapOn ? giftFeeOf(settings) : 0;
+      const total = subtotal - discount + fee + wrapFee;
 
       let orderId = null;
       for (let attempt = 0; attempt < 6 && !orderId; attempt++) {
@@ -222,6 +236,7 @@ async function createOrder(input, { customerId = null } = {}) {
         }
       }
       if (!orderId) throw new Error('Could not create a unique order number');
+      if (wrapOn) await client.query('UPDATE orders SET gift_wrap = TRUE, gift_wrap_fee = $2, gift_message = $3 WHERE id = $1', [orderId, wrapFee, str(input.gift_message, 300)]);
 
       const v7 = (await catalog.features()).v7;
       for (const l of lines) {
@@ -389,6 +404,7 @@ function publicOrder(o, items, events, proof) {
     customer_name: o.customer_name, phone: o.phone, email: o.email, city: o.city, address: o.address, notes: o.notes,
     province: o.province || '', area: o.area || '', postal_code: o.postal_code || '', shipping_method: o.shipping_method || 'standard',
     subtotal: o.subtotal, discount: o.discount, delivery_fee: o.delivery_fee, total: o.total, coupon_code: o.coupon_code,
+    gift_wrap: Boolean(o.gift_wrap), gift_wrap_fee: o.gift_wrap_fee || 0, gift_message: o.gift_message || '',
     created_at: o.created_at, items, events,
   };
 }

@@ -18,6 +18,8 @@ const DEFAULTS = {
   bankAccounts: '',        // shown to customers who choose bank / wallet transfer
   seo: { title: 'Zeekaboo | Toys, games and gifts in Pakistan', description: '' },
   lowStockAlert: 3,
+  // Gift wrapping at checkout (database/migrations/011). Off until the owner offers it (Admin → Store settings).
+  giftWrap: { enabled: false, fee: 250 },
   // Home page "Play, explore & discover" videos (Admin → Settings → Videos). Each: { title, kind: 'youtube'|'file', src, poster }.
   // Only the owner's own or authorised videos. Empty = the section is not shown.
   videos: [],

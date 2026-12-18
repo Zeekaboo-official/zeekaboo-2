@@ -14,6 +14,7 @@ const catalog = require('./catalog');
 const { getSettings } = require('./settings');
 const { withoutWhatsappOrdering } = require('../utils/helpers');
 const ADDR = require('../../public/assets/js/addresses'); // clean page addresses
+const COLLECTIONS = require('../../src/lib/collections.json'); // curated collections (also used by the storefront)
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n = 158) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; };
@@ -92,6 +93,23 @@ async function forPage(file, q) {
   }
   // the side-by-side comparison depends on the visitor's own choice of toys: not for search results
   if (file === 'pages/compare.html') return { title: `Compare toys | ${store}`, description: home.description, canonical: `${config.baseUrl}/compare`, robots: 'noindex, follow' };
+
+  if (file === 'pages/gift-finder.html') {
+    const url = `${config.baseUrl}/gift-finder`;
+    return { title: `Gift finder – the right toy in three taps | ${store}`, description: clip(`Find a toy gift by age, budget and interests at ${store}. Delivered across Pakistan.`), canonical: url, robots: Object.keys(q).length ? 'noindex, follow' : '', data: [crumbs([['Home', '/'], ['Gift finder', url]])] };
+  }
+  if (file === 'pages/collections.html') {
+    const url = `${config.baseUrl}/collections`;
+    return { title: `Toy collections | ${store}`, description: clip(`Curated toy collections at ${store}: ${COLLECTIONS.map((c) => c.title).join(', ')}.`), canonical: url, data: [crumbs([['Home', '/'], ['Collections', url]])] };
+  }
+  if (file === 'pages/collection.html') {
+    const c = COLLECTIONS.find((x) => x.slug === q.slug);
+    if (!c) return { status: 404, title: `Collection not found | ${store}`, description: home.description, robots: 'noindex' };
+    const url = `${config.baseUrl}/collections/${c.slug}`;
+    const filtered = Object.keys(q).some((k) => k !== 'slug');
+    return { title: `${c.title} | ${store}`, description: clip(`${c.line} Shop ${c.title.toLowerCase()} at ${store}, delivered across Pakistan.`), canonical: url, robots: filtered ? 'noindex, follow' : '',
+      data: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: c.title, url, description: c.line }, crumbs([['Home', '/'], ['Collections', `${config.baseUrl}/collections`], [c.title, url]])] };
+  }
 
   if (file === 'pages/shop.html') {
     const url = `${config.baseUrl}/shop`;

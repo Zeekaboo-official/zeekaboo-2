@@ -16,7 +16,7 @@ const { HttpError } = require('../utils/errors');
 // Everything the store pages need to start (same shape the front end used in the demo)
 async function bootData() {
   const s = await getSettings();
-  const [cats, slides, ages, sales, nProducts, revs, revSummary, subs, brands] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales(), catalog.countActive(), reviews.published(), reviews.summary(), catalog.categorySubs(), catalog.listBrands()]);
+  const [cats, slides, ages, sales, nProducts, revs, revSummary, subs, brands, covers, offers] = await Promise.all([catalog.listCategories(), listBanners(), catalog.categoryAges(), catalog.hasSales(), catalog.countActive(), reviews.published(), reviews.summary(), catalog.categorySubs(), catalog.listBrands(), catalog.categoryCovers(), catalog.hasOffers()]);
   const AGE_ORDER = ['0-2', '3-5', '6-8', '9+'];
   return {
     settings: {
@@ -26,7 +26,7 @@ async function bootData() {
       announcements: (s.announcements || []).filter((m) => !/whats\s*app/i.test(m)),
       // the same for older slide texts (e.g. "Message us on WhatsApp…")
       social: s.social,
-      delivery: s.delivery, cities: s.cities, slides: slides.map((x) => ({ ...x, text: withoutWhatsappOrdering(x.text, true), sticker: withoutWhatsappOrdering(x.sticker, true) })), lowStockAlert: s.lowStockAlert, seo: s.seo, videos: s.videos || [],
+      delivery: s.delivery, cities: s.cities, giftWrap: s.giftWrap && s.giftWrap.enabled ? { fee: s.giftWrap.fee } : null, slides: slides.map((x) => ({ ...x, text: withoutWhatsappOrdering(x.text, true), sticker: withoutWhatsappOrdering(x.sticker, true) })), lowStockAlert: s.lowStockAlert, seo: s.seo, videos: s.videos || [],
       // Home page numbers section: only sent when the owner has switched it on in Admin → Settings
       // custom figures only when the owner switched them on; otherwise the section uses the live counts below
       stats: s.stats && s.stats.enabled ? { title: s.stats.title, items: s.stats.items.filter((x) => x.value) } : null,
@@ -36,6 +36,8 @@ async function bootData() {
     // Every payment choice switched on in the admin panel, with whether it can be used yet (PayFast keys / bank details present)
     paymentOptions: orders.paymentOptions(s),
     hasSales: sales,
+    // toys with a lower price exist (the "Offers" menu entry and collection)
+    hasOffers: offers,
     // email codes for sign-up / log in (only when email sending is set up)
     otp: otp.enabled(),
     // live counts for the home page numbers section (active products and categories)
@@ -45,7 +47,7 @@ async function bootData() {
     // Shown at checkout when "Bank transfer" is chosen (the same details appear on the order page)
     bankAccounts: orders.paymentMethods(s).includes('bank') ? s.bankAccounts : '',
     provinces: orders.PROVINCES,
-    categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, count: c.product_count,
+    categories: cats.map((c) => ({ slug: c.slug, name: c.name, description: c.description, art: c.art, color: c.color, extra: c.extra_art, image: c.image, cover: covers.get(c.id) || null, count: c.product_count,
       ages: AGE_ORDER.filter((a) => (ages.get(c.id) || new Set()).has(a)), subs: subs.get(c.id) || [] })),
     // brands with at least one visible toy (header menu, filters, "Shop by brand")
     brands: brands.filter((b) => b.product_count > 0).map((b) => ({ slug: b.slug, name: b.name, logo: b.logo, featured: b.featured, count: b.product_count })),
@@ -60,35 +62,44 @@ const bootCache = memoryCache('start-up data', () => bootData());
 const cachedBoot = () => bootCache.get();
 exports.clearBootCache = () => { bootCache.clear(); homeCache.clear(); };
 
-// Everything the home page shows, in one request (was 4 separate requests), cached like the start-up data.
-//   featured / offers / fresh / best: product rows; categories: up to 8 toys per category for the category rows;
-//   promo: real figures for the banners (number of toys on offer, biggest real discount, newest toys).
+// Everything the home page shows, in one request, cached like the start-up data. Every product appears in at most
+// one product section, so the page never repeats itself:
+//   hero      – 3 top picks with photos for the opening composition
+//   featured  – curated top picks (Admin → Products → Top pick)
+//   campaign  – the real offer figures and the toy with the biggest real discount (only when offers exist)
+//   best      – toys customers actually bought most (only once there are orders; otherwise left out)
+//   arrivals  – the newest toys
+//   ages      – a photo and the number of toys for each age group
 async function homeData() {
   const AGES = ['0-2', '3-5', '6-8', '9+'];
-  const [featured, offers, fresh, best, cats, newOnes, trending, recent, all, learning, ...byAge] = await Promise.all([
-    catalog.listProducts({ type: 'featured', stock: 'in', sort: 'featured', limit: 40 }),
-    catalog.listProducts({ type: 'sale', stock: 'in', sort: 'featured', limit: 12 }),
+  const [featured, offers, fresh, best, newOnes, ...byAge] = await Promise.all([
+    catalog.listProducts({ type: 'featured', stock: 'in', sort: 'featured', limit: 48 }),
+    catalog.listProducts({ type: 'sale', stock: 'in', sort: 'featured', limit: 48 }),
     catalog.listProducts({ sort: 'new', stock: 'in', limit: 48 }),
-    catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'best', sort: 'best', limit: 8 }) : { items: [] })),
-    catalog.listCategories(),
+    catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'best', sort: 'best', stock: 'in', limit: 24 }) : { items: [] })),
     catalog.listProducts({ type: 'new', limit: 1 }),
-    // "Trending now": only toys really ordered in the last 30 days (empty until there are such orders)
-    catalog.hasSales().then((y) => (y ? catalog.listProducts({ type: 'trending', sort: 'trending', stock: 'in', limit: 8 }) : { items: [] })),
-    catalog.listProducts({ sort: 'new', limit: 8 }),
-    catalog.listProducts({ sort: 'featured', limit: 8 }),
-    // "Learning & STEM" row
-    catalog.listProducts({ cat: 'learning-stem', stock: 'in', sort: 'featured', limit: 8 }),
-    ...AGES.map((a) => catalog.listProducts({ age: a, sort: 'featured', limit: 8 })),
+    ...AGES.map((a) => catalog.listProducts({ age: a, stock: 'in', sort: 'featured', limit: 24 })),
   ]);
-  const byCat = await Promise.all(cats.filter((c) => Number(c.product_count) >= 1).map((c) => catalog.listProducts({ cat: c.slug, sort: 'featured', limit: 8 }).then((r) => [c.slug, r.items])));
-  const off = offers.items.map((p) => Math.round((1 - p.price / p.compare_at) * 100));
+  const used = new Set();
+  const take = (list, n, keep = () => true) => { const out = []; for (const p of list) { if (out.length >= n) break; if (used.has(p.id) || !keep(p)) continue; used.add(p.id); out.push(p); } return out; };
+  const hasPhoto = (p) => p.images && p.images.length > 0;
+  // photographed top picks first; until photos are added, the top picks themselves (shown as drawings)
+  const hero = take(mixCategories(featured.items.filter(hasPhoto), 12), 3);
+  if (hero.length < 3) hero.push(...take(mixCategories(featured.items, 12), 3 - hero.length));
+  const off = offers.items.map((p) => ({ p, pct: Math.round((1 - p.price / p.compare_at) * 100) })).sort((a, b) => b.pct - a.pct);
+  const campaignToy = off.length ? (take(off.map((x) => x.p), 1, hasPhoto)[0] || take(off.map((x) => x.p), 1)[0] || null) : null;
+  const bestItems = take(best.items, 8);
+  const featuredItems = take(mixCategories(featured.items, 24), 7);
+  const arrivals = take(mixCategories(fresh.items, 24), 8);
+  const ages = Object.fromEntries(AGES.map((a, i) => {
+    const cover = byAge[i].items.find((p) => hasPhoto(p) && !used.has(p.id)) || byAge[i].items.find(hasPhoto) || null;
+    if (cover) used.add(cover.id);
+    return [a, { count: byAge[i].total, image: cover ? cover.images[0] : null, art: cover ? cover.art : null }];
+  }));
   return {
-    // a mix of categories rather than eight toys from the category added last
-    featured: mixCategories(featured.items, 8), offers: offers.items, fresh: mixCategories(fresh.items, 16), best: best.items,
-    trending: trending.items, recent: recent.items, all: all.items, allCount: all.total, learning: learning.items,
-    ages: Object.fromEntries(AGES.map((a, i) => [a, byAge[i].items])),
-    categories: Object.fromEntries(byCat),
-    promo: { saleCount: offers.total, maxOff: off.length ? Math.max(...off) : 0, newCount: newOnes.total },
+    hero, featured: featuredItems, best: bestItems, arrivals, ages,
+    campaign: off.length ? { saleCount: offers.total, maxOff: off[0].pct, toy: campaignToy } : null,
+    newCount: newOnes.total,
   };
 }
 // Takes toys in turn from each category (keeping each category's order), so a row shows variety
@@ -158,7 +169,7 @@ exports.page = async (req, res) => {
 exports.quote = async (req, res) => {
   const items = Array.isArray(req.body.items) ? req.body.items : [];
   if (!items.length) return res.json({ lines: [], subtotal: 0, discount: 0, deliveryFee: 0, total: 0 });
-  res.json(await orders.quote({ items, city: req.body.city, coupon: req.body.coupon }));
+  res.json(await orders.quote({ items, city: req.body.city, coupon: req.body.coupon, giftWrap: Boolean(req.body.gift_wrap) }));
 };
 
 exports.placeOrder = async (req, res) => {

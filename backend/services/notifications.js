@@ -16,6 +16,7 @@ function itemsTable(order, items) {
   <tr><td style="padding-top:8px;border-top:1px solid #eee">Subtotal</td><td style="text-align:right;padding-top:8px;border-top:1px solid #eee">${rs(order.subtotal)}</td></tr>
   ${order.discount ? `<tr><td>Discount${order.coupon_code ? ` (${esc(order.coupon_code)})` : ''}</td><td style="text-align:right">− ${rs(order.discount)}</td></tr>` : ''}
   <tr><td>Delivery</td><td style="text-align:right">${order.delivery_fee ? rs(order.delivery_fee) : 'Free'}</td></tr>
+  ${order.gift_wrap ? `<tr><td>Gift wrapping${order.gift_message ? ` – card: “${esc(order.gift_message)}”` : ''}</td><td style="text-align:right">${order.gift_wrap_fee ? rs(order.gift_wrap_fee) : 'Free'}</td></tr>` : ''}
   <tr><td><b>Total</b></td><td style="text-align:right"><b>${rs(order.total)}</b></td></tr></table>
   <p style="margin:0">${esc(order.customer_name)} · ${esc(order.phone)}<br>${esc(order.address)}, ${esc(order.city)}</p>
   <p>Payment: ${esc(methodLabel(order.payment_method))} – ${esc(PAYMENT_LABEL[order.payment_status] || order.payment_status)}</p>`;
@@ -27,7 +28,7 @@ const run = (p) => require('../platform').background(p.catch((e) => console.erro
 function orderPlaced(order, items) {
   return run((async () => {
     const s = await getSettings();
-    const bank = order.payment_method === 'bank' && s.bankAccounts ? `<p><b>Please send ${rs(order.total)}</b> to one of these accounts with <b>${esc(order.number)}</b> as the reference, then add the transaction ID on your order page:</p><pre style="background:#FFF4D6;padding:12px;border-radius:10px;white-space:pre-wrap;font-family:inherit">${esc(s.bankAccounts)}</pre>` : '';
+    const bank = order.payment_method === 'bank' && s.bankAccounts ? `<p><b>Please send ${rs(order.total)}</b> to one of these accounts with <b>${esc(order.number)}</b> as the reference, then add the transaction ID on your order page:</p><pre style="background:#F2F4FF;padding:12px;border-radius:10px;white-space:pre-wrap;font-family:inherit">${esc(s.bankAccounts)}</pre>` : '';
     await Promise.all([
       mailer.send(config.smtp.adminTo || s.email, `New order ${order.number} · ${rs(order.total)}`,
         mailer.layout('New order received', `<p>Order <b>${esc(order.number)}</b></p>${itemsTable(order, items)}${mailer.button(adminOrderLink(order), 'Open in admin panel')}`, s.storeName)),

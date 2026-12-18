@@ -50,6 +50,10 @@ exports.save = async (req, res) => {
     address: str(b.address ?? cur.address, 200), mapsQuery: str(b.mapsQuery ?? cur.mapsQuery, 200), hours: str(b.hours ?? cur.hours, 120),
     announcements: b.announcements !== undefined ? textList(b.announcements, 120).slice(0, 10) : cur.announcements,
     social: { instagram: url(b.social?.instagram ?? cur.social.instagram), facebook: url(b.social?.facebook ?? cur.social.facebook), tiktok: url(b.social?.tiktok ?? cur.social.tiktok), youtube: url(b.social?.youtube ?? cur.social.youtube) },
+    giftWrap: {
+      enabled: b.giftWrap?.enabled === undefined ? Boolean(cur.giftWrap && cur.giftWrap.enabled) : Boolean(b.giftWrap.enabled),
+      fee: Math.min(5000, Math.max(0, int(b.giftWrap?.fee ?? (cur.giftWrap ? cur.giftWrap.fee : 250)))),
+    },
     delivery: {
       karachiFee: Math.max(0, int(b.delivery?.karachiFee ?? cur.delivery.karachiFee)),
       otherFee: Math.max(0, int(b.delivery?.otherFee ?? cur.delivery.otherFee)),
