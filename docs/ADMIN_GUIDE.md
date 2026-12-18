@@ -1,4 +1,4 @@
-# Admin portal guide (version 7)
+# Admin portal guide (version 8)
 
 Open **`/admin`** (for example `https://zeekaboo.com/admin`) and log in. The portal works on computers, tablets and
 phones (on phones the menu opens from the ☰ button). Only what your **role** allows is shown, and the server checks
@@ -70,6 +70,10 @@ Percentage or fixed amount, minimum order, number of uses, start and end dates, 
 - **Subscribers:** newsletter sign-ups; export CSV or remove.
 
 ## Store settings (owner)
+**Gift wrapping** (version 8): switch it on and set a price only when your team wraps orders; customers then see
+"Gift wrap this order" at checkout with an optional card message, which appears on the order (highlighted in the
+order page) and in the order email.
+
 Store name and contact details, address and opening hours, delivery cities and fees, free-delivery threshold,
 payment methods (Cash on Delivery, bank transfer details, PayFast on/off – the PayFast keys themselves are secrets in
 Cloudflare and never appear here), announcements, SEO texts, social links and the low-stock level.

@@ -52,6 +52,9 @@
     if ((m = p.match(/^\/brand\/([^/]+)$/))) return out('pages/brand.html', { b: dec(m[1]) });
     if (p === '/brands') return out('pages/brands.html');
     if (p === '/compare') return out('pages/compare.html');
+    if (p === '/gift-finder') return out('pages/gift-finder.html');
+    if (p === '/collections') return out('pages/collections.html');
+    if ((m = p.match(/^\/collections\/([a-z0-9-]+)$/))) return out('pages/collection.html', { slug: m[1] });
     if (p === '/wishlist') return out('pages/wishlist.html');
     if (p === '/checkout' || p === '/pages/checkout.html') return out('pages/checkout.html');
     if ((m = p.match(/^\/order\/([^/]+)$/))) return out('pages/order.html', { no: dec(m[1]) });
@@ -84,6 +87,9 @@
     else if (file === 'pages/brand.html') path = '/brand/' + take('b');
     else if (file === 'pages/brands.html') path = '/brands';
     else if (file === 'pages/compare.html') path = '/compare';
+    else if (file === 'pages/gift-finder.html') path = '/gift-finder';
+    else if (file === 'pages/collections.html') path = '/collections';
+    else if (file === 'pages/collection.html') path = '/collections/' + take('slug');
     else if (file === 'pages/wishlist.html') path = '/wishlist';
     else if (file === 'pages/checkout.html') path = '/checkout';
     else if (file === 'pages/order.html') path = '/order/' + take('no');
@@ -111,7 +117,7 @@
     order: (no, token) => '/order/' + enc(no) + (token ? '?t=' + enc(token) : ''),
   };
   // every clean address the Worker must answer (wrangler.jsonc → run_worker_first)
-  const workerPaths = ['/shop', '/search', '/category/*', '/c/*', '/product/*', '/p/*', '/brand/*', '/brands', '/compare', '/wishlist', '/checkout', '/order/*', '/track-order', '/track', '/page/*']
+  const workerPaths = ['/shop', '/search', '/category/*', '/c/*', '/product/*', '/p/*', '/brand/*', '/brands', '/compare', '/gift-finder', '/collections', '/collections/*', '/wishlist', '/checkout', '/order/*', '/track-order', '/track', '/page/*']
     .concat(Object.values(INFO).map((x) => x[1])).concat(ACCOUNT.map((a) => '/' + a));
 
   return { parse, clean, canonical, url, INFO, workerPaths };

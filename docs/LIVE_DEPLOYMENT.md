@@ -407,3 +407,23 @@ site still runs version 5, this update includes version 6: **both database files
    `docs/PAYMENT_GATEWAYS.md` and test in **sandbox** first.
 7. **Rollback:** Deployments → the version from point 1 → **Rollback**. Older versions work with the updated database
    (they ignore the new tables and columns).
+
+---
+
+## Part 9 – Updating the live site to version 8 (new brand, new storefront design, gift wrapping)
+
+Version 8 changes how the shop looks (new logo, colours and pages) and adds gift wrapping, the gift finder and
+collections. Data, orders, customers, admin accounts and secrets stay as they are.
+
+1. **Backup:** Neon → Branches → Create branch `before-v8`; note the current Worker version under Deployments.
+2. **Database (in this order, skip what is already there):** `009_catalog_v6.sql` (if the `brands` table is missing),
+   `010_v7_commerce.sql` (if the `product_variants` table is missing), then `011_v8_gift_wrap.sql`. All are additive
+   and safe to run twice.
+3. **Code:** push to GitHub; Workers Builds deploys it. Check the build log ends with **Success**.
+4. **Check:** `/healthz`, the home page, the Shop menu, a category, a product (quick view, add to bag), `/gift-finder`,
+   `/collections`, checkout up to the payment step, `/admin`.
+5. **Gift wrapping** stays off until you switch it on in Admin → Store settings → Gift wrapping (set the price).
+6. **Photos:** see README section 10. Products without photos show a labelled drawing.
+7. **Social image and icons** update automatically (they are in `public/icons/`). Browsers may keep the old favicon
+   for a few days.
+8. **Rollback:** Deployments → the version from point 1 → Rollback. Older versions work with the updated database.

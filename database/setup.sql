@@ -556,6 +556,13 @@ ALTER TABLE admins DROP CONSTRAINT IF EXISTS admins_role_chk;
 ALTER TABLE admins ADD CONSTRAINT admins_role_chk CHECK (role IN ('owner','manager','staff'));
 
 CREATE TABLE IF NOT EXISTS schema_migrations (name VARCHAR(190) PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP);
+-- ---------- database/migrations/011_v8_gift_wrap.sql ----------
+-- Version 8: gift wrapping. Additive only – nothing existing is changed or removed. Safe to run twice.
+-- The service is switched on (and its price set) in Admin → Store settings → Gift wrapping; it is off until then.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_wrap BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_wrap_fee INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_message VARCHAR(300) NOT NULL DEFAULT '';
+
 INSERT INTO schema_migrations(name) VALUES ('001_schema.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('002_checkout_address.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('003_newsletter.sql') ON CONFLICT DO NOTHING;
@@ -566,3 +573,4 @@ INSERT INTO schema_migrations(name) VALUES ('007_review_details.sql') ON CONFLIC
 INSERT INTO schema_migrations(name) VALUES ('008_no_whatsapp_ordering_texts.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('009_catalog_v6.sql') ON CONFLICT DO NOTHING;
 INSERT INTO schema_migrations(name) VALUES ('010_v7_commerce.sql') ON CONFLICT DO NOTHING;
+INSERT INTO schema_migrations(name) VALUES ('011_v8_gift_wrap.sql') ON CONFLICT DO NOTHING;
