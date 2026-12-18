@@ -1,0 +1,35 @@
+# Cloudflare Workers Static Assets: headers for the website files in public/.
+# (This file is read by Cloudflare and is not served to visitors. The same security headers are added by the
+#  backend – helmet in backend/middleware/security.js – for everything the Worker answers.)
+/*
+  Content-Security-Policy: default-src 'self';base-uri 'self';font-src 'self' data:;form-action 'self' https://ipg1.apps.net.pk https://ipguat.apps.net.pk;frame-ancestors 'none';img-src 'self' data: blob: https:;frame-src https://www.youtube-nocookie.com;media-src 'self' https:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' 'unsafe-inline';upgrade-insecure-requests;connect-src 'self'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Origin-Agent-Cluster: ?1
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  X-DNS-Prefetch-Control: off
+  X-Download-Options: noopen
+  X-Frame-Options: SAMEORIGIN
+  X-Permitted-Cross-Domain-Policies: none
+  X-XSS-Protection: 0
+
+# Caching (HTML pages are always re-checked, so they pick up every deployment at once):
+# • storefront CSS and JavaScript (/_next/static/…): Next.js puts the file's fingerprint in its name, so a changed
+#   file gets a new address – browsers may keep them for a year.
+#   (The payment hand-over page's assets/pay.css and assets/js/autosubmit.js have no rule: re-checked on each visit.)
+# • fonts (fonts/ and assets/fonts/): 30 days · images and icons: 1 day, then re-checked in the background
+# • home page toy video clips and their pictures (assets/videos/): 7 days
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/fonts/*
+  Cache-Control: public, max-age=2592000
+/assets/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/videos/*
+  Cache-Control: public, max-age=604800
