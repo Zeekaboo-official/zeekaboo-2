@@ -36,11 +36,11 @@ test('start-up data has settings, categories and payment options', async () => {
   assert.match(await js.text(), /^window\.ZK_BOOT=/);
 });
 
-test('home data has product rows and promo figures', async () => {
+test('home data has its sections (version 8 shape)', async () => {
   const r = await c.get('/api/home');
   assert.equal(r.status, 200);
-  for (const k of ['featured', 'offers', 'fresh', 'best', 'recent', 'all', 'ages', 'categories', 'promo']) assert.ok(k in r.data, k);
-  assert.ok(r.data.allCount > 0);
+  for (const k of ['hero', 'featured', 'best', 'arrivals', 'ages', 'campaign', 'newCount']) assert.ok(k in r.data, k);
+  assert.ok(r.data.featured.length + r.data.arrivals.length > 0);
 });
 
 test('product list: paging, sorting, filters and search', async () => {

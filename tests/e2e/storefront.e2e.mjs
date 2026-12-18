@@ -32,7 +32,7 @@ const noErrors = (what) => { const e = errors.splice(0); assert.deepEqual(e, [],
 
 test('every page loads at phone, tablet and laptop widths without console or CSP errors', async () => {
   const paths = ['/', '/shop', '/shop?age=0-2', '/shop?page=2', '/category/baby-toddler', '/category/baby-toddler?sub=bath-toys', '/product/bath-duck-trio', '/product/rainbow-stacking-rings',
-    '/brands', '/compare', '/wishlist', '/about', '/contact', '/track-order', '/login', '/register', '/checkout', '/admin/login', '/no-such-page'];
+    '/brands', '/compare', '/gift-finder', '/collections', '/collections/stem-starters', '/wishlist', '/about', '/contact', '/track-order', '/login', '/register', '/checkout', '/admin/login', '/no-such-page'];
   for (const [size] of Object.entries(WIDTHS)) {
     const p = await page(size);
     for (const path of paths) {
@@ -79,22 +79,25 @@ test('shop: filters update the address and the list, sorting, numbered pages, fi
   noErrors('shop filters');
 });
 
-test('category bar scrolls sideways; arrows appear only when there is more to see', async () => {
+test('navigation: no category strip under the header; the Shop mega menu and the phone drawer list every category', async () => {
   const p = await page('laptop');
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-  const bar = p.getByRole('navigation', { name: 'Categories' });
-  const left = bar.getByRole('button', { name: 'Scroll categories left', includeHidden: true });
-  const right = bar.getByRole('button', { name: 'Scroll categories right', includeHidden: true });
-  assert.equal(await left.evaluate((b) => getComputedStyle(b).opacity), '0', 'no left arrow at the start');
-  if ((await right.evaluate((b) => getComputedStyle(b).opacity)) !== '0') {
-    await right.click();
-    await p.waitForFunction(() => document.querySelector('nav[aria-label="Categories"] ul').scrollLeft > 0);
-    await p.waitForFunction(() => getComputedStyle(document.querySelector('[aria-label="Scroll categories left"]')).opacity === '1');
-  }
-  await p.goto(BASE + '/category/cars-rc', { waitUntil: 'networkidle' });
-  assert.equal(await bar.locator('[aria-current="page"]').textContent(), 'Cars & RC', 'current category marked');
-  await p.context().close();
-  noErrors('category bar');
+  assert.equal(await p.getByRole('navigation', { name: 'Categories' }).count(), 0, 'no horizontal category strip');
+  await p.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Shop' }).hover();
+  const panel = p.locator('#mega-menu');
+  await panel.waitFor();
+  assert.ok(await panel.getByRole('link', { name: /Soft Toys/ }).first().isVisible());
+  assert.ok(await panel.getByRole('link', { name: /Find the perfect gift/ }).isVisible(), 'gift finder tile');
+  await p.keyboard.press('Escape');
+  const m = await page('phone');
+  await m.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await m.getByRole('button', { name: 'Open menu' }).click();
+  const drawer = m.getByRole('dialog', { name: 'Menu' });
+  await drawer.waitFor();
+  await drawer.getByRole('link', { name: /^Soft Toys/ }).click();
+  await m.waitForURL(/\/category\/soft-toys$/);
+  await p.context().close(); await m.context().close();
+  noErrors('navigation');
 });
 
 async function addFirstToyToCart(p) {
@@ -125,9 +128,19 @@ test('bag → checkout with cash on delivery → order page, bag emptied', async
   await p.getByRole('button', { name: 'Place order' }).click();
   assert.ok(await p.getByText('Please enter your first name').first().isVisible(), 'missing fields are explained');
   await fillCheckout(p, `e2e-${uid()}@example.com`);
+  // gift wrapping (when the shop offers it): the server adds its price to the total
+  const wrap = p.getByLabel(/Gift wrap this order/);
+  const wrapped = (await wrap.count()) > 0;
+  if (wrapped) {
+    const before = await p.locator('#order-total').textContent();
+    await wrap.check();
+    await p.locator('#c-giftmsg').fill('Happy birthday!');
+    await p.waitForFunction((b) => document.querySelector('#order-total').textContent !== b, before);
+  }
   await p.getByRole('button', { name: 'Place order' }).click();
   await p.waitForURL(/\/order\/.+\?t=/);
   assert.ok(await p.getByRole('heading', { name: /Thank you, Test!/ }).isVisible(), 'thank-you message');
+  if (wrapped) assert.ok(await p.getByText(/Card: “Happy birthday!”/).isVisible(), 'gift wrapping on the order page');
   await p.waitForFunction(() => !location.search.includes('new=1'), null, { timeout: 5000 });
   const items = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('zk-cart-v2') || '{"items":{}}').items).length);
   assert.equal(items, 0, 'bag emptied');
@@ -319,18 +332,53 @@ test('product page: tabs, specifications, review form, recently viewed', async (
   noErrors('product page details');
 });
 
-test('mega menu (computers): Categories opens the panel; a type opens the filtered list', async () => {
+test('category page: banner with types; a type opens the filtered list', async () => {
   const p = await page('laptop');
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
-  await p.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Categories' }).hover();
-  const panel = p.locator('#mega-menu');
-  await panel.waitFor();
-  await panel.getByRole('link', { name: 'Bath toys' }).click();
+  await p.goto(BASE + '/category/baby-toddler', { waitUntil: 'networkidle' });
+  await p.getByRole('list', { name: 'Types of Baby & Toddler' }).getByRole('link', { name: /Bath toys/ }).click();
   await p.waitForURL(/\/category\/baby-toddler\?sub=bath-toys/);
   assert.equal((await p.locator('h1').textContent()).trim(), 'Bath toys');
   assert.ok(await p.getByRole('button', { name: /Remove filter: Bath toys/ }).isVisible());
   await p.context().close();
-  noErrors('mega menu');
+  noErrors('category page');
+});
+
+test('quick view: opens from a card with the real price and options, adds to the bag', async () => {
+  const p = await page('laptop');
+  await p.goto(BASE + '/shop?stock=in', { waitUntil: 'networkidle' });
+  const card = p.locator('main article').first();
+  const name = (await card.locator('h3').textContent()).trim();
+  await card.hover();
+  await card.getByRole('button', { name: /^Quick view/ }).click();
+  const dlg = p.getByRole('dialog', { name: `Quick view: ${name}` });
+  await dlg.waitFor();
+  const add = dlg.getByRole('button', { name: /Add to bag/ });
+  if (await dlg.getByRole('group', { name: 'Quantity' }).count()) {
+    await add.click();
+    await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('zk-cart-v2') || '{"items":{}}').items || {}).length > 0);
+  }
+  await p.keyboard.press('Escape');
+  await dlg.waitFor({ state: 'detached' });
+  await p.context().close();
+  noErrors('quick view');
+});
+
+test('gift finder and collections: choices give real in-stock toys; a collection is a filtered list', async () => {
+  const p = await page('laptop');
+  await p.goto(BASE + '/gift-finder', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: /3–5 years/ }).click();
+  await p.waitForURL(/age=3-5/);
+  await p.getByRole('button', { name: 'Rs 1,000 – 2,500' }).click();
+  await p.waitForURL(/budget=1-2500/);
+  await p.getByText(/gift ideas? in stock/).waitFor();
+  const prices = await p.locator('main article').evaluateAll((els) => els.map((e) => Number((e.textContent.match(/Rs ([\d,]+)/) || [])[1]?.replace(/,/g, ''))));
+  assert.ok(prices.length > 0 && prices.every((x) => x >= 1000 && x <= 2500), `prices within the budget (${prices})`);
+  await p.goto(BASE + '/collections', { waitUntil: 'networkidle' });
+  await p.getByRole('link', { name: /STEM starters/ }).click();
+  await p.waitForURL(/\/collections\/stem-starters$/);
+  assert.equal((await p.locator('h1').textContent()).trim(), 'STEM starters');
+  await p.context().close();
+  noErrors('gift finder and collections');
 });
 
 // ---------- Admin portal ----------

@@ -1,0 +1,67 @@
+# Builds the Zeekaboo brand files from the wordmark outlines (wordmark.json, made by wordmark.py from Bricolage
+# Grotesque) and the icon drawing (icon.py). Output: public/brand/*.svg and src/components/ui/brand-marks.ts.
+# python3 tools/brand/wordmark.py <path to BricolageGrotesque variable .ttf>  (only when the lettering changes)
+# python3 tools/brand/build.py   then   node tools/brand/png.cjs   (PNG sizes, favicon, social image)
+import json, re, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from icon import icon
+W = json.load(open(os.path.join(HERE, 'wordmark.json')))
+C = dict(cobalt='#2443D6', midnight='#141A3A', coral='#FF6A55', sun='#FFC93C', cream='#FFF8EF', white='#FFFFFF')
+
+
+letters = [W['letters']]
+eyes = []
+for c in W['counters']:
+    x0, y0, x1, y1 = c['bounds']; cw, ch = x1 - x0, y1 - y0
+    r = cw * 0.40; cx = x1 - r * 0.95; cy = y1 - ch * 0.55   # y-down: look up and to the right
+    eyes.append({'counter': c['d'], 'cx': round(cx, 1), 'cy': round(cy, 1), 'r': round(r, 1), 'gx': round(cx + r * 0.32, 1), 'gy': round(cy - r * 0.38, 1), 'gr': round(r * 0.28, 1)})
+VB = [-20, 170, W['width'] + 40, W['asc'] - 170 + 40]  # box around the lettering
+
+def wordmark_svg(letter, pupil, sclera, glint='#FFFFFF', uid='w', title=True):
+    defs = ''.join(f'<clipPath id="{uid}{j}"><path d="{e["counter"]}"/></clipPath>' for j, e in enumerate(eyes))
+    body = f'<path fill="{letter}" d="{" ".join(letters)}"/>'
+    for j, e in enumerate(eyes):
+        body += f'<path fill="{sclera}" d="{e["counter"]}"/><g clip-path="url(#{uid}{j})"><circle cx="{e["cx"]}" cy="{e["cy"]}" r="{e["r"]}" fill="{pupil}"/><circle cx="{e["gx"]}" cy="{e["gy"]}" r="{e["gr"]}" fill="{glint}"/></g>'
+    return defs, body
+
+def svg(viewbox, inner, label='Zeekaboo'):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(str(round(v,1)) for v in viewbox)}" role="img" aria-label="{label}"><title>{label}</title>{inner}</svg>\n'
+
+out = os.path.join(ROOT, 'public', 'brand')
+variants = {'wordmark': (C['cobalt'], C['midnight'], C['white']), 'wordmark-midnight': (C['midnight'], C['cobalt'], C['white']),
+            'wordmark-on-dark': (C['cream'], C['midnight'], C['sun']), 'wordmark-white': (C['white'], C['cobalt'], C['white'])}
+for name, (l, p, s) in variants.items():
+    d, b = wordmark_svg(l, p, s, uid=name.replace('-', ''))
+    open(os.path.join(out, name + '.svg'), 'w').write(svg(VB, f'<defs>{d}</defs>{b}'))
+# icon variants
+for name, kw in {'icon': {}, 'icon-on-dark': dict(bg=C['midnight'], sclera=C['cream'], edge=C['coral']), 'icon-coral': dict(bg=C['coral'], edge=C['cobalt'])}.items():
+    open(os.path.join(out, name + '.svg'), 'w').write(icon(**kw) + '\n')
+# horizontal lock-up (icon + wordmark) and stacked primary logo
+iconsvg = icon()
+inner_icon = re.sub(r'^<svg[^>]*>|</svg>$', '', iconsvg).replace('<title>Zeekaboo</title>', '')
+H = VB[3]; scale = H / 512
+for name, (l, p, s, bgdark) in {'logo-horizontal': (C['cobalt'], C['midnight'], C['white'], False), 'logo-horizontal-on-dark': (C['cream'], C['midnight'], C['sun'], True)}.items():
+    d, b = wordmark_svg(l, p, s, uid=name.replace('-', ''))
+    ic = icon(**(dict(bg=C['cobalt'], edge=C['sun']) if not bgdark else dict(bg=C['coral'], edge=C['cobalt'])))
+    ic_inner = re.sub(r'^<svg[^>]*>|</svg>$', '', ic).replace('<title>Zeekaboo</title>', '').replace('id="sq"', f'id="sq{name}"').replace('url(#sq)', f'url(#sq{name})')
+    for cx in (186, 326): ic_inner = ic_inner.replace(f'id="e{cx}"', f'id="e{cx}{name}"').replace(f'url(#e{cx})', f'url(#e{cx}{name})')
+    gap = H * 0.28
+    vb = [VB[0] - H - gap, VB[1], VB[2] + H + gap, VB[3]]
+    inner = f'<defs>{d}</defs><g transform="translate({VB[0] - H - gap + 0} {VB[1]}) scale({scale:.4f})">{ic_inner}</g>{b}'
+    open(os.path.join(out, name + '.svg'), 'w').write(svg(vb, inner))
+for name, (l, p, s, ib, ie) in {'logo-stacked': (C['cobalt'], C['midnight'], C['white'], C['cobalt'], C['sun']), 'logo-stacked-on-dark': (C['cream'], C['midnight'], C['sun'], C['coral'], C['cobalt'])}.items():
+    d, b = wordmark_svg(l, p, s, uid=name.replace('-', ''))
+    ic = icon(bg=ib, edge=ie); ic_inner = re.sub(r'^<svg[^>]*>|</svg>$', '', ic).replace('<title>Zeekaboo</title>', '').replace('id="sq"', f'id="sq{name}"').replace('url(#sq)', f'url(#sq{name})')
+    for cx in (186, 326): ic_inner = ic_inner.replace(f'id="e{cx}"', f'id="e{cx}{name}"').replace(f'url(#e{cx})', f'url(#e{cx}{name})')
+    isz = W['width'] * 0.36; ix = VB[0] + (VB[2] - isz) / 2
+    vb = [VB[0], VB[1] - isz - H * 0.35, VB[2], VB[3] + isz + H * 0.35]
+    inner = f'<defs>{d}</defs><g transform="translate({ix:.1f} {VB[1] - isz - H * 0.35:.1f}) scale({isz/512:.4f})">{ic_inner}</g>{b}'
+    open(os.path.join(out, name + '.svg'), 'w').write(svg(vb, inner))
+open(os.path.join(ROOT, 'public', 'icons', 'favicon.svg'), 'w').write(icon() + '\n')
+
+# React component data
+ts = ('// Generated by tools/brand/build.py – the Zeekaboo wordmark ("zeekaboo" with peeking eyes) as path data.\n'
+      f'export const WORDMARK = {{ viewBox: "{" ".join(str(round(v,1)) for v in VB)}", letters: {json.dumps(" ".join(letters))}, eyes: {json.dumps(eyes)} }} as const;\n')
+open(os.path.join(ROOT, 'src', 'components', 'ui', 'brand-marks.ts'), 'w').write(ts)
+print('brand files written', VB)
